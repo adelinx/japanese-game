@@ -1,0 +1,3263 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>単語帳 — Caiet de cuvinte japoneze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@600;700;800&family=Shippori+Mincho:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12141A;
+    --card:#1B1E26;
+    --card-2:#242833;
+    --ink:#ECE8DC;
+    --ink-soft:#8D8A7C;
+    --indigo:#7CA3C7;
+    --indigo-hover:#93B6D6;
+    --vermilion:#DD8168;
+    --good:#72C48A;
+    --good-bg:rgba(114,196,138,0.14);
+    --bad:#E27878;
+    --bad-bg:rgba(226,120,120,0.14);
+    --timer-red:#FF6B6B;
+    --gold:#E3B34D;
+    --line: rgba(236,232,220,0.10);
+    --shadow: 0 24px 60px -22px rgba(0,0,0,0.65);
+  }
+
+  * { box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(124,163,199,0.08), transparent 45%),
+      radial-gradient(circle at 92% 100%, rgba(221,129,104,0.06), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 42px),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Poppins', sans-serif;
+  }
+
+  body{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: 48px 16px 80px;
+  }
+
+  .app{ width:100%; max-width:640px; }
+
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:22px;
+    padding: 0 4px;
+  }
+  .masthead h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:800;
+    font-size:26px;
+    margin:0;
+    letter-spacing:0.02em;
+  }
+  .masthead h1 rt{
+    font-family:'Poppins', sans-serif;
+    font-weight:500;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+  .masthead h1 small{
+    display:block;
+    font-family:'Poppins', sans-serif;
+    font-weight:500;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.02em;
+    margin-top:3px;
+  }
+  .badge-record{
+    font-family:'JetBrains Mono', monospace;
+    font-size:16px;
+    color:var(--gold);
+    border:1.5px solid rgba(227,179,77,0.4);
+    border-radius:999px;
+    padding:6px 14px;
+    white-space:nowrap;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding: 34px 34px 30px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    transition: box-shadow .35s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:18px;
+    pointer-events:none;
+    border:2px solid transparent;
+    transition: border-color .3s ease;
+  }
+  .card.flash-good::before{ border-color: var(--good); }
+  .card.flash-bad::before{ border-color: var(--bad); }
+  .card.flash-good{ box-shadow: var(--shadow), 0 0 0 6px var(--good-bg); }
+  .card.flash-bad{ box-shadow: var(--shadow), 0 0 0 6px var(--bad-bg); }
+  .card.theme-smart{ --indigo:#8B6FD6; --indigo-hover:#A288E3; }
+  .card.theme-smart::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(circle at 15% -10%, rgba(139,111,214,0.10), transparent 45%);
+    pointer-events:none;
+    border-radius:18px;
+  }
+  .mode-banner{
+    display:none;
+    width:fit-content;
+    margin:0 auto 14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#C6B9F2;
+    background:rgba(139,111,214,0.14);
+    border:1px solid rgba(139,111,214,0.4);
+    border-radius:999px;
+    padding:5px 14px;
+  }
+  .mode-banner.show{ display:block; }
+
+  /* ---- QUIZ VIEW ---- */
+  .row-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom: 20px;
+  }
+  .stamp{
+    display:inline-flex;
+    align-items:baseline;
+    gap:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--vermilion);
+    border:1.5px solid var(--vermilion);
+    border-radius:999px;
+    padding:4px 12px 4px 10px;
+    font-weight:600;
+  }
+  .stamp .mon{ font-family:'Shippori Mincho', serif; font-size:15px; }
+
+  .meta-chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    background:var(--card-2);
+    border-radius:999px;
+    padding:5px 12px;
+    white-space:nowrap;
+  }
+  .streak-chip{ color:var(--vermilion); font-size:16px; padding:5px 13px; }
+  .streak-num-wrap{
+    position:relative;
+    display:inline-block;
+    height:1.15em;
+    min-width:3ch;
+    text-align:center;
+    overflow:hidden;
+    vertical-align:bottom;
+  }
+  .streak-num{
+    position:absolute;
+    left:0; right:0; top:0;
+    text-align:center;
+    transition: transform .45s cubic-bezier(.22,.9,.28,1), opacity .45s ease;
+  }
+
+  .timer-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .timer-track{
+    flex:1;
+    height:6px;
+    background: rgba(236,232,220,0.08);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .timer-fill{
+    height:100%;
+    width:100%;
+    background: var(--timer-red);
+    opacity:0.55;
+    transition: width 1s linear;
+  }
+  .timer-fill.urgent{ opacity:0.95; }
+  .timer-num{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:16px;
+    color: var(--timer-red);
+    min-width:28px;
+    text-align:right;
+  }
+  .timer-num.urgent{ animation: pulse-timer 0.9s ease-in-out infinite; }
+  @keyframes pulse-timer{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.18); }
+  }
+
+  .word-zone{
+    min-height: 168px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 6px 8px 26px;
+  }
+  .word-meta-row{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .pos-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--indigo);
+    background:rgba(124,163,199,0.12);
+    border:1px solid rgba(124,163,199,0.35);
+    border-radius:999px;
+    padding:3px 12px;
+  }
+  .diff-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    border-radius:999px;
+    padding:3px 12px;
+  }
+  .diff-usor{ color:var(--good); background:rgba(114,196,138,0.14); border:1px solid rgba(114,196,138,0.35); }
+  .diff-mediu{ color:#8B85D6; background:rgba(93,86,150,0.2); border:1px solid rgba(139,133,214,0.4); }
+  .diff-greut{ color:var(--vermilion); background:rgba(221,129,104,0.14); border:1px solid rgba(221,129,104,0.35); }
+  .diff-dificil{ color:var(--bad); background:rgba(226,120,120,0.14); border:1px solid rgba(226,120,120,0.35); }
+  .diff-level1{ color:#E27878; background:rgba(226,120,120,0.16); border:1px solid rgba(226,120,120,0.4); }
+  .diff-level2{ color:#DD9868; background:rgba(221,152,104,0.16); border:1px solid rgba(221,152,104,0.4); }
+  .diff-level3{ color:#E3B34D; background:rgba(227,179,77,0.16); border:1px solid rgba(227,179,77,0.4); }
+  .diff-level4{ color:#9C8FE0; background:rgba(156,143,224,0.16); border:1px solid rgba(156,143,224,0.4); }
+  .diff-level5{ color:#72C48A; background:rgba(114,196,138,0.16); border:1px solid rgba(114,196,138,0.4); }
+  .struggle-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:#2A0D0D;
+    background:var(--bad);
+    border:1px solid var(--bad);
+    border-radius:999px;
+    padding:3px 12px;
+    display:none;
+  }
+  .struggle-badge.show{ display:inline-block; }
+  .word-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .word{
+    font-family:'Noto Sans JP', sans-serif;
+    font-weight:700;
+    font-size: clamp(34px, 7vw, 54px);
+    line-height:1.25;
+    letter-spacing:0.01em;
+    word-break: keep-all;
+  }
+  .word.word-latin{
+    font-family:'Poppins', sans-serif;
+    font-size: clamp(26px, 5.5vw, 38px);
+    letter-spacing:0;
+  }
+  .word-note-wrap{
+    position:relative;
+    display:inline-block;
+    width:16px; height:16px;
+    vertical-align:middle;
+  }
+  .note-bubble{
+    position:absolute;
+    left:0; top:0;
+    z-index:3;
+    display:block;
+    width:16px;
+    min-height:16px;
+    max-height:16px;
+    height:auto;
+    border-radius:50%;
+    overflow:hidden;
+    background: linear-gradient(135deg, rgba(63,108,138,0.4), rgba(191,227,240,0.3));
+    border:1px solid rgba(191,227,240,0.4);
+    box-shadow: 0 0 4px rgba(150,197,217,0.25);
+    transition: width .6s cubic-bezier(0.16,1,0.3,1), max-height .6s cubic-bezier(0.16,1,0.3,1), padding .6s cubic-bezier(0.16,1,0.3,1), border-radius .5s ease, box-shadow .3s ease, background .3s ease, border-color .3s ease;
+  }
+  .word-note-wrap:hover .note-bubble{
+    box-shadow: 0 0 9px rgba(150,197,217,0.45);
+    border-color: rgba(191,227,240,0.65);
+    background: linear-gradient(135deg, rgba(63,108,138,0.55), rgba(191,227,240,0.42));
+  }
+  .word-note-wrap.has-note:hover .note-bubble{
+    width:210px;
+    max-height:140px;
+    padding:12px 15px;
+    border-radius:14px;
+    background: rgba(28,38,52,0.92);
+    border-color: rgba(150,197,217,0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .note-bubble-text{
+    position:relative;
+    display:block;
+    color:#EDE9DC;
+    line-height:1.5;
+    font-size:0;
+    opacity:0;
+    white-space:nowrap;
+    transition: opacity .25s ease, font-size 0s .45s;
+  }
+  .word-note-wrap.has-note:hover .note-bubble-text{
+    font-size:12.5px;
+    opacity:1;
+    white-space:normal;
+    transition: opacity .35s ease .4s, font-size 0s .4s;
+  }
+  .romaji{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:400;
+    font-size: clamp(17px, 3.5vw, 27px);
+    color: var(--ink-soft);
+    letter-spacing:0.03em;
+  }
+  .romaji-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-top:8px;
+  }
+  .romaji-toggle{
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:13px;
+    line-height:1;
+    cursor:pointer;
+    opacity:0.6;
+    transition: opacity .2s ease, border-color .2s ease;
+  }
+  .romaji-toggle:hover{ opacity:1; border-color:var(--ink-soft); }
+
+  .answer-row{ position:relative; margin-bottom: 22px; }
+  .answer-row input{
+    width:100%;
+    font-family:'Poppins', sans-serif;
+    font-size:17px;
+    padding: 12px 4px 12px 4px;
+    border:none;
+    border-bottom: 2px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+    transition: border-color .2s ease;
+  }
+  .answer-row input:focus{ border-bottom-color: var(--indigo); }
+  .answer-row input:disabled{ color: var(--ink-soft); }
+  .answer-row label{
+    display:block;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+
+  .feedback{
+    max-height:0; opacity:0; overflow:hidden;
+    transition: max-height .35s ease, opacity .3s ease, margin .35s ease;
+    font-size:14.5px; line-height:1.5;
+  }
+  .feedback.show{ max-height:220px; opacity:1; margin-bottom:18px; }
+  .feedback .fb-inner{ border-radius:12px; padding:14px 16px; }
+  .feedback.good .fb-inner{ background:var(--good-bg); color:var(--good); }
+  .feedback.bad .fb-inner{ background:var(--bad-bg); color:var(--bad); }
+  .feedback.skip .fb-inner{ background:rgba(236,232,220,0.06); color:var(--ink-soft); }
+  .feedback .fb-title{ font-weight:600; margin-bottom:4px; }
+  .feedback .fb-detail{ color:var(--ink); opacity:0.85; }
+  .feedback .fb-detail b{ font-family:'JetBrains Mono', monospace; font-weight:600; }
+
+  .btn-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button{
+    font-family:'Poppins', sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    border-radius:10px;
+    padding: 12px 20px;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    transition: transform .15s ease, background .2s ease, opacity .2s ease, color .2s ease;
+  }
+  button:active{ transform: scale(0.97); }
+  .btn-primary{ background:var(--indigo); color:#10141A; }
+  .btn-primary:hover{ background:var(--indigo-hover); }
+  .btn-ghost-outline{ background:transparent; color:var(--ink-soft); border-color:var(--line); }
+  .btn-ghost-outline:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .btn-correct{ background:var(--good); color:#0F1A12; }
+  .btn-correct:hover{ filter:brightness(1.08); }
+  .btn-finalize{ background:transparent; color:var(--bad); border-color:var(--bad); }
+  .btn-finalize:hover{ background:var(--bad); color:#210D0D; }
+  .btn-danger{ background:transparent; color:var(--bad); border-color:rgba(226,120,120,0.5); }
+  .btn-danger:hover{ background:var(--bad); color:#210D0D; border-color:var(--bad); }
+  .hold-user-answer{
+    font-size:14px;
+    color:var(--ink-soft);
+    background:var(--card-2);
+    border-radius:10px;
+    padding:10px 14px;
+  }
+  .hold-user-answer b{ color:var(--ink); font-family:'JetBrains Mono', monospace; }
+  .note-box{ width:100%; margin-bottom:14px; }
+  .note-label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .note-box input{
+    width:100%;
+    font-family:'Poppins', sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:var(--card-2);
+    color:var(--ink);
+    outline:none;
+    transition: border-color .2s ease;
+  }
+  .note-box input:focus{ border-color:var(--indigo); }
+  .btn-help{
+    margin-left:auto;
+    background:transparent;
+    color:var(--indigo);
+    border:1.5px solid var(--indigo);
+    padding:12px 16px;
+    position:relative;
+  }
+  .btn-help:hover{ background:var(--indigo); color:#10141A; }
+
+  .help-pop{
+    position:absolute; right:0; bottom: calc(100% + 10px);
+    width:250px;
+    background:#0D0F13;
+    color:#EDE9DC;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:13px;
+    line-height:1.55;
+    box-shadow: 0 14px 30px -14px rgba(0,0,0,0.6);
+    display:none;
+    z-index:5;
+  }
+  .help-pop.show{ display:block; }
+  .help-pop dt{ color:#A8A28A; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; margin-top:8px; }
+  .help-pop dt:first-child{ margin-top:0; }
+  .help-emoji{ font-size:26px; text-align:center; margin-bottom:8px; }
+  .help-emoji + dt{ margin-top:0; }
+  .help-pop dd{ margin:2px 0 0; font-weight:600; }
+  .help-pop .tag{
+    display:inline-block; background:rgba(236,232,220,0.1);
+    border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; font-weight:500;
+  }
+  .help-pop .help-example{
+    font-size:11.5px;
+    font-weight:400;
+    line-height:1.55;
+    color:#C7C2AE;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .hl-word{
+    background: rgba(227,179,77,0.22);
+    color: var(--gold);
+    padding:1px 5px;
+    border-radius:4px;
+    font-weight:700;
+  }
+
+  /* ---- START VIEW ---- */
+  .start-hero{ text-align:center; padding: 8px 4px 4px; }
+  .start-kanji{
+    font-family:'Shippori Mincho', serif;
+    font-size:40px; font-weight:800;
+    color:var(--indigo);
+    margin-bottom:14px;
+  }
+  .start-copy{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    line-height:1.6;
+    max-width:420px;
+    margin:0 auto 24px;
+  }
+  .start-copy b{ color:var(--ink); }
+  .start-stats{
+    display:flex; justify-content:center; gap:28px;
+    margin-bottom:26px;
+  }
+
+  .stat{ font-family:'JetBrains Mono', monospace; text-align:center; }
+  .stat .n{ font-size:26px; font-weight:700; display:block; }
+  .stat .l{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; }
+  .stat.good .n{ color:var(--good); }
+  .stat.bad .n{ color:var(--bad); }
+  .stat.points .n{ color:var(--gold); font-size:22px; }
+
+  /* ---- GAME MODE CARDS ---- */
+  .mode-card-list{ display:flex; flex-direction:column; gap:12px; }
+  .mode-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--card-2);
+    border-radius:14px;
+    padding:16px 18px;
+    flex-wrap:wrap;
+  }
+  .mode-card-emoji{ font-size:32px; line-height:1; }
+  .mode-card-info{ flex:1; min-width:180px; }
+  .mode-card-title{ font-family:'Poppins', sans-serif; font-weight:600; font-size:16px; margin-bottom:4px; color:var(--ink); }
+  .mode-card-desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.45; margin-bottom:8px; }
+  .mode-card-stats{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--gold); }
+  .mode-card-actions{ display:flex; flex-direction:column; gap:6px; }
+  .mode-card-actions button{ white-space:nowrap; }
+
+  /* ---- PROFILE VIEW ---- */
+  .profile-card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    background:var(--card-2);
+    border-radius:16px;
+    padding:26px 20px;
+  }
+  .profile-avatar{
+    width:76px; height:76px;
+    border-radius:50%;
+    background: linear-gradient(145deg, rgba(124,163,199,0.25), rgba(227,179,77,0.18));
+    border:2px solid rgba(227,179,77,0.4);
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px;
+    margin-bottom:12px;
+  }
+  .profile-name{ font-family:'Poppins', sans-serif; font-weight:700; font-size:20px; color:var(--ink); }
+  .profile-rank{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--gold); margin-top:4px; }
+
+  .picker-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .picker-chip{
+    display:flex; flex-direction:column; align-items:center;
+    gap:4px;
+    background:rgba(255,255,255,0.03);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:10px 14px;
+    cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+    min-width:76px;
+  }
+  .picker-chip:hover{ border-color:var(--ink-soft); }
+  .picker-chip.selected{ border-color:var(--gold); background:rgba(227,179,77,0.1); }
+  .picker-chip .chip-emoji{ font-size:24px; }
+  .picker-chip .chip-label{ font-size:10.5px; color:var(--ink-soft); text-align:center; }
+  .picker-chip.selected .chip-label{ color:var(--gold); font-weight:600; }
+
+  /* ---- SHOP VIEW ---- */
+  .shop-item{
+    display:flex; align-items:center; gap:16px;
+    background:var(--card-2);
+    border-radius:14px;
+    padding:14px 18px;
+    margin-bottom:10px;
+  }
+  .shop-item-emoji{ font-size:28px; }
+  .shop-item-info{ flex:1; }
+  .shop-item-title{ font-family:'Poppins', sans-serif; font-weight:600; font-size:14.5px; color:var(--ink); }
+  .shop-item-desc{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .shop-item-price{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px 12px;
+    white-space:nowrap;
+  }
+
+  /* ---- LEVELS VIEW ---- */
+  .level-section{ margin-bottom:18px; }
+  .level-section-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:5px 12px;
+    border-radius:999px;
+    display:inline-block;
+    margin-bottom:10px;
+  }
+  .level-word-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+    gap:8px;
+  }
+  .level-word{
+    background:var(--card-2);
+    border-radius:10px;
+    padding:8px 10px;
+  }
+  .level-word .lw-kana{ font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:14px; }
+  .level-word .lw-meaning{ font-size:11px; color:var(--ink-soft); margin-top:2px; }
+
+
+  /* ---- CALENDAR VIEW ---- */
+  .streak-summary{ display:flex; justify-content:center; gap:26px; margin-bottom:22px; flex-wrap:wrap; }
+  .cal-nav{ display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:16px; }
+  .cal-month-label{ font-family:'Poppins', sans-serif; font-weight:600; font-size:15px; min-width:150px; text-align:center; }
+  .cal-weekdays{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:8px; }
+  .cal-weekdays span{ text-align:center; font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+  .cal-days{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .cal-day{
+    position:relative;
+    aspect-ratio:1;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    background:rgba(255,255,255,0.03);
+  }
+  .cal-day.empty{ background:transparent; }
+  .cal-day.played{
+    background: rgba(114,196,138, calc(0.22 + var(--i,0)*0.55));
+    color:#0F1A12;
+    font-weight:700;
+    cursor:default;
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .cal-day.played:hover{ transform:scale(1.12); filter:brightness(1.1); z-index:2; }
+  .cal-day.today{ box-shadow: 0 0 0 2px var(--gold) inset; }
+  .cal-tooltip{
+    display:none;
+    position:absolute;
+    bottom:calc(100% + 8px);
+    left:50%;
+    transform:translateX(-50%);
+    background:#0D0F13;
+    color:#EDE9DC;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:7px 11px;
+    font-size:11px;
+    font-weight:400;
+    line-height:1.5;
+    white-space:nowrap;
+    text-align:center;
+    box-shadow: 0 14px 28px -14px rgba(0,0,0,0.6);
+    z-index:6;
+  }
+  .cal-tooltip b{ color:var(--good); font-family:'JetBrains Mono', monospace; }
+  .cal-day.played:hover .cal-tooltip{ display:block; }
+
+  /* ---- OVER VIEW ---- */
+  .summary{ text-align:center; padding: 12px 6px 4px; }
+  .over-reason{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--bad);
+    border:1px solid var(--bad);
+    border-radius:999px;
+    padding:4px 14px;
+    margin-bottom:14px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .summary h2{
+    font-family:'Shippori Mincho', serif;
+    font-size:24px;
+    margin: 0 0 20px;
+  }
+  .summary .stat-grid{
+    display:flex; justify-content:center; gap:30px;
+    margin-bottom:18px; flex-wrap:wrap;
+  }
+  .record-flag{
+    display:inline-flex;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    color:var(--gold);
+    border:1.5px solid rgba(227,179,77,0.5);
+    border-radius:999px;
+    padding:6px 16px;
+    margin-bottom:22px;
+  }
+
+  /* ---- LEADERBOARD VIEW ---- */
+  .leader-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .leader-head h2{ font-family:'Shippori Mincho', serif; font-size:22px; margin:0; }
+  .leader-row{
+    display:flex; align-items:center; gap:14px;
+    background:var(--card-2);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:8px;
+  }
+  .leader-rank{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:14px;
+    color:var(--ink-soft);
+    width:22px;
+  }
+  .leader-streak{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:20px;
+    color:var(--good);
+    width:52px;
+  }
+  .leader-info{ flex:1; }
+  .leader-date{ font-size:13px; color:var(--ink); }
+  .leader-duration{ font-size:12px; color:var(--ink-soft); font-family:'JetBrains Mono', monospace; }
+  .leader-empty{ color:var(--ink-soft); font-size:14px; text-align:center; padding:30px 10px; }
+
+  /* ---- EDITOR VIEW ---- */
+  .editor-list{ max-height:480px; overflow-y:auto; padding-right:2px; }
+  .editor-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card-2);
+    border-radius:12px;
+    padding:10px 14px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .editor-kana{ font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:16px; min-width:88px; }
+  .editor-romaji{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-soft); min-width:76px; }
+  .editor-pos{ font-family:'JetBrains Mono', monospace; font-size:10px; text-transform:uppercase; color:var(--indigo); min-width:56px; }
+  .editor-input{
+    flex:1; min-width:140px;
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    color:var(--ink);
+    font-family:'Poppins', sans-serif;
+    font-size:13.5px;
+    padding:6px 4px;
+  }
+  .editor-input:focus{ outline:none; border-bottom-color:var(--indigo); }
+  .editor-empty{ color:var(--ink-soft); font-size:14px; text-align:center; padding:30px 10px; }
+
+  /* ---- STATS VIEW ---- */
+  .stats-block{
+    position:relative;
+    background: linear-gradient(160deg, rgba(40,44,56,0.7), rgba(20,22,29,0.78));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid rgba(236,232,220,0.09);
+    border-radius:18px;
+    padding:22px 22px 20px;
+    margin-bottom:18px;
+    overflow:hidden;
+    box-shadow: 0 20px 40px -24px rgba(0,0,0,0.6);
+  }
+  .stats-block::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, rgba(92,122,153,0.3), rgba(124,163,199,0.85), rgba(92,122,153,0.3));
+    opacity:0.8;
+  }
+  .stats-block::after{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 45%);
+    pointer-events:none;
+  }
+  .stats-block h3{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    margin:4px 0 16px;
+    color:var(--ink);
+    position:relative;
+  }
+  .stats-numbers{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    position:relative;
+  }
+  .stats-numbers .stat{
+    flex:1; min-width:70px;
+    background: rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:12px;
+    padding:10px 6px;
+  }
+  .stats-numbers .stat.good{ background: rgba(114,196,138,0.09); border-color: rgba(114,196,138,0.28); }
+  .stats-numbers .stat.bad{ background: rgba(226,120,120,0.09); border-color: rgba(226,120,120,0.28); }
+  .stats-pct{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+    position:relative;
+  }
+  .stats-pct .pct-good{ color:var(--good); font-weight:700; }
+  .stats-pct .pct-bad{ color:var(--bad); font-weight:700; }
+  .struggle-wrap{ display:flex; gap:22px; flex-wrap:wrap; position:relative; }
+  .struggle-col{ flex:1; min-width:180px; }
+  .struggle-title{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .struggle-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    padding:7px 2px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .struggle-row:last-child{ border-bottom:none; }
+  .struggle-rate{ font-family:'JetBrains Mono', monospace; color:var(--bad); font-weight:600; }
+  .struggle-frac{ color:var(--ink-soft); font-weight:400; }
+  .stats-empty{ color:var(--ink-soft); font-size:13.5px; position:relative; }
+
+  /* ---- MASTERY VIEW ---- */
+  .mastery-good::before{ background: linear-gradient(90deg, rgba(114,196,138,0.3), rgba(114,196,138,0.9), rgba(114,196,138,0.3)); }
+  .mastery-bad::before{ background: linear-gradient(90deg, rgba(226,120,120,0.3), rgba(226,120,120,0.9), rgba(226,120,120,0.3)); }
+  .mastery-word{ flex:1; }
+  .mastery-kana{ font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:16px; }
+  .mastery-romaji{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .mastery-rate{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:16px;
+    text-align:right;
+  }
+  .mastery-good .mastery-rate{ color:var(--good); }
+  .mastery-bad .mastery-rate{ color:var(--bad); }
+  .mastery-frac{ display:block; font-weight:400; font-size:11px; color:var(--ink-soft); }
+
+  /* ---- TIP VIEW ---- */
+  .tip-card{ text-align:center; padding: 8px 4px 4px; }
+  .tip-label{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    border:1px solid rgba(227,179,77,0.4);
+    border-radius:999px;
+    padding:4px 14px;
+    margin-bottom:20px;
+  }
+  .tip-kana{
+    font-family:'Noto Sans JP', sans-serif;
+    font-weight:700;
+    font-size: clamp(30px, 6vw, 44px);
+    margin-bottom:6px;
+  }
+  .tip-romaji{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--ink-soft);
+    font-size: clamp(15px, 3vw, 20px);
+    margin-bottom:16px;
+  }
+  .tip-meaning{ font-size:15.5px; margin-bottom:16px; color:var(--ink); }
+  .tip-example{
+    font-size:13.5px; color:var(--ink-soft);
+    background:var(--card-2);
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:20px;
+    text-align:left;
+  }
+  .tip-example .ex-jp{ font-family:'Noto Sans JP', sans-serif; color:var(--ink); margin-bottom:4px; font-size:15px; }
+  .tip-example .ex-romaji{ font-family:'JetBrains Mono', monospace; color:var(--ink-soft); margin-bottom:6px; font-size:12.5px; }
+  .tip-timer-wrap{ display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+  .tip-timer-track{ flex:1; height:5px; background:rgba(236,232,220,0.08); border-radius:4px; overflow:hidden; }
+  .tip-timer-fill{ height:100%; width:100%; background:var(--gold); opacity:0.7; transition: width 1s linear; }
+  .tip-timer-num{ font-family:'JetBrains Mono', monospace; font-weight:700; font-size:14px; color:var(--gold); min-width:24px; text-align:right; }
+
+  .foot-note{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:18px; }
+  .foot-note kbd{
+    font-family:'JetBrains Mono', monospace;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:1px 6px;
+  }
+
+  @media (max-width: 480px){
+    .card{ padding: 26px 20px 24px; }
+    .masthead h1{ font-size:22px; }
+    .btn-help{ margin-left:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="masthead">
+    <h1><ruby>単語帳<rt>たんごちょう</rt></ruby><small>Supraviețuire cronometrată — 30s / cuvânt</small></h1>
+    <div class="badge-record">⭐ <span id="recordBadge">0</span></div>
+  </div>
+
+  <div class="card" id="card">
+
+    <!-- START VIEW (meniu principal) -->
+    <div id="startView">
+      <div class="start-hero">
+        <div class="start-kanji">単語帳</div>
+        <p class="start-copy">Alege un mod de joc, exersează cuvinte, și urmărește-ți progresul în timp.</p>
+        <div class="start-stats">
+          <div class="stat points"><span class="n">⭐<span id="startPoints">0</span></span><span class="l">puncte totale</span></div>
+          <div class="stat"><span class="n" id="startRounds">0</span><span class="l">runde jucate</span></div>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn-primary" id="btnOpenGames">🎮 Jocuri</button>
+          <button class="btn-ghost-outline" id="btnOpenEditor">Editor cuvinte</button>
+          <button class="btn-ghost-outline" id="btnOpenStatsHub">📊 Statistici</button>
+          <button class="btn-ghost-outline" id="btnOpenCalendar">🔥 Streak zilnic</button>
+          <button class="btn-ghost-outline" id="btnOpenShop">🛒 Shop</button>
+          <button class="btn-ghost-outline" id="btnOpenProfile">👤 Profilul meu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAMES VIEW (alegere mod de joc) -->
+    <div id="gamesView" style="display:none;">
+      <div class="leader-head">
+        <h2>Jocuri</h2>
+      </div>
+      <div class="mode-card-list">
+        <div class="mode-card">
+          <div class="mode-card-emoji">🎯</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Clasic</div>
+            <div class="mode-card-desc">Vezi cuvântul în japoneză, scrii traducerea în română. Supraviețuire cronometrată — 30s / cuvânt.</div>
+            <div class="mode-card-stats">🏆 Record: <span id="modeStreakClassic">0</span></div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" data-mode="classic" data-action="play">Joacă</button>
+            <button class="btn-ghost-outline" data-mode="classic" data-action="leader">Clasament</button>
+          </div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-card-emoji">🧠</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Recapitulare Inteligentă</div>
+            <div class="mode-card-desc">Ca la Anki: cuvintele pe care le greșești apar mult mai des, cele pe care le știi bine apar tot mai rar.</div>
+            <div class="mode-card-stats">🏆 Record: <span id="modeStreakSmart">0</span></div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" data-mode="smart" data-action="play">Joacă</button>
+            <button class="btn-ghost-outline" data-mode="smart" data-action="leader">Clasament</button>
+          </div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-card-emoji">🔄</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Direcție Inversă</div>
+            <div class="mode-card-desc">Vezi traducerea în română, tu scrii cuvântul japonez (romaji). Antrenează recunoașterea în celălalt sens.</div>
+            <div class="mode-card-stats">🏆 Record: <span id="modeStreakReverse">0</span></div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" data-mode="reverse" data-action="play">Joacă</button>
+            <button class="btn-ghost-outline" data-mode="reverse" data-action="leader">Clasament</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn-ghost-outline" id="btnGamesBack">Meniu</button>
+      </div>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="quizView" style="display:none;">
+      <div class="mode-banner" id="modeBanner"></div>
+      <div class="row-top">
+        <span class="stamp"><span class="mon">⭐点</span><span id="qNum">0</span></span>
+        <span class="meta-chip" id="roundClock">⏱ 0:00</span>
+        <span class="meta-chip streak-chip" id="streakChip">🔥 <span class="streak-num-wrap" id="streakNumWrap"><span class="streak-num">0</span></span></span>
+      </div>
+
+      <div class="timer-wrap" id="timerWrap">
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-num" id="timerNum">30</div>
+      </div>
+
+      <div class="word-zone">
+        <div class="word-meta-row">
+          <div class="pos-badge" id="posBadge"></div>
+          <div class="diff-badge" id="diffBadge"></div>
+          <div class="struggle-badge" id="struggleBadge">🔻 TOP 5</div>
+        </div>
+        <div class="word-row">
+          <div class="word" id="wordDisplay"></div>
+          <span class="word-note-wrap" id="wordNoteWrap">
+            <span class="note-bubble">
+              <span class="note-bubble-text" id="wordNoteContent"></span>
+            </span>
+          </span>
+        </div>
+        <div class="romaji-row" id="romajiRow">
+          <div class="romaji" id="romajiDisplay"></div>
+          <button class="romaji-toggle" id="btnToggleRomaji" title="Arată/ascunde romaji" aria-label="Arată/ascunde romaji">👁️</button>
+        </div>
+      </div>
+
+      <div class="answer-row">
+        <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrie aici..." aria-label="Traducerea ta">
+      </div>
+
+      <div class="feedback" id="feedback">
+        <div class="fb-inner">
+          <div class="fb-title" id="fbTitle"></div>
+          <div class="fb-detail" id="fbDetail"></div>
+        </div>
+      </div>
+
+      <div class="btn-row" id="btnRowActive">
+        <button class="btn-primary" id="btnCheck">Verifică</button>
+        <button class="btn-ghost-outline" id="btnSkip">Nu știu</button>
+        <button class="btn-help" id="btnHelp">Ajutor
+          <div class="help-pop" id="helpPop"></div>
+        </button>
+      </div>
+
+      <div class="btn-row" id="btnRowHold" style="display:none;">
+        <div class="note-box">
+          <label class="note-label" for="noteInput">📝 Notiță pentru acest cuvânt (opțional)</label>
+          <input id="noteInput" type="text" autocomplete="off" placeholder="ex: seamănă cu ceva ce știi deja...">
+        </div>
+        <div id="holdDispute" style="display:none; width:100%;">
+          <div class="hold-user-answer">Ai scris: <b id="holdUserAnswer"></b></div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn-correct" id="btnMarkCorrect">✅ Cuvânt corect</button>
+            <button class="btn-finalize" id="btnFinalize">❌ Finalizează</button>
+            <button class="btn-ghost-outline" id="btnSkipRound">⏭ Skip (rundă nouă)</button>
+          </div>
+        </div>
+        <div id="holdSimple" style="display:none; width:100%;">
+          <div class="btn-row">
+            <button class="btn-primary" id="btnContinueHold">Continuă</button>
+            <button class="btn-ghost-outline" id="btnSkipRoundSimple">⏭ Skip (rundă nouă)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIP VIEW (particule, informativ, fara intrebare) -->
+    <div id="tipView" style="display:none;">
+      <div class="tip-card">
+        <div class="tip-label">💡 Tips &amp; Tricks — particulă</div>
+        <div class="tip-kana" id="tipKana"></div>
+        <div class="tip-romaji" id="tipRomaji"></div>
+        <div class="tip-meaning" id="tipMeaning"></div>
+        <div class="tip-example" id="tipExample" style="display:none;"></div>
+        <div class="tip-timer-wrap">
+          <div class="tip-timer-track"><div class="tip-timer-fill" id="tipTimerFill"></div></div>
+          <div class="tip-timer-num" id="tipTimerNum">30</div>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn-primary" id="btnTipContinue">Am înțeles, continuă</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVER VIEW -->
+    <div id="overView" style="display:none;">
+      <div class="summary">
+        <div class="over-reason" id="overReason">Greșit</div>
+        <h2 id="overHeadline">Ai avut 0 cuvinte corecte</h2>
+        <div class="stat-grid">
+          <div class="stat good"><span class="n" id="overStreak">0</span><span class="l">corecte la rând</span></div>
+          <div class="stat"><span class="n" id="overTime">0:00</span><span class="l">timp total</span></div>
+        </div>
+        <div><span class="record-flag" id="recordFlag" style="display:none;">🏆 Record nou!</span></div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn-primary" id="btnPlayAgain">Joacă din nou</button>
+          <button class="btn-ghost-outline" id="btnOverLeaderboard">Vezi clasamentul</button>
+          <button class="btn-ghost-outline" id="btnOverMenu">Meniu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD VIEW -->
+    <div id="leaderView" style="display:none;">
+      <div class="leader-head">
+        <h2 id="leaderTitle">Clasament — Top 5</h2>
+      </div>
+      <div id="leaderList"></div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn-danger" id="btnClearLeader">⚠️ Șterge istoricul</button>
+        <button class="btn-ghost-outline" id="btnLeaderBack">Meniu</button>
+      </div>
+    </div>
+
+    <!-- EDITOR VIEW -->
+    <div id="editorView" style="display:none;">
+      <div class="leader-head">
+        <h2>Editor cuvinte</h2>
+        <span class="meta-chip" id="editorCount">0 cuvinte</span>
+      </div>
+      <div class="answer-row" style="margin-bottom:16px;">
+        <input id="editorSearch" type="text" autocomplete="off" placeholder="Caută după kana, romaji sau traducere..." aria-label="Caută cuvânt">
+      </div>
+      <div id="editorList" class="editor-list"></div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn-danger" id="btnResetOverrides">⚠️ Resetează toate modificările</button>
+        <button class="btn-ghost-outline" id="btnEditorBack">Meniu</button>
+      </div>
+    </div>
+
+    <!-- STATS HUB -->
+    <div id="statsHubView" style="display:none;">
+      <div class="leader-head">
+        <h2>📊 Statistici</h2>
+      </div>
+      <div class="mode-card-list">
+        <div class="mode-card">
+          <div class="mode-card-emoji">📊</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Statistici generale</div>
+            <div class="mode-card-desc">Total răspunsuri, corecte/greșite, procente și unde te încurci — All-Time și ultimele 24h. Influențate de toate jocurile.</div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" id="btnGoStats">Deschide</button>
+          </div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-card-emoji">📈</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Progres pe cuvinte</div>
+            <div class="mode-card-desc">Top 5 cuvinte pe care le știi cel mai sigur și top 5 pe care le încurci cel mai des — pe baza acurateței tale reale, din toate jocurile.</div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" id="btnGoMastery">Deschide</button>
+          </div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-card-emoji">🧠</div>
+          <div class="mode-card-info">
+            <div class="mode-card-title">Cuvinte pe niveluri</div>
+            <div class="mode-card-desc">Fiecare cuvânt și nivelul lui Leitner curent (1-5) — folosit exclusiv de Recapitulare Inteligentă.</div>
+          </div>
+          <div class="mode-card-actions">
+            <button class="btn-primary" id="btnGoLevels">Deschide</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn-ghost-outline" id="btnStatsHubBack">Meniu</button>
+      </div>
+    </div>
+
+    <!-- STATS VIEW -->
+    <div id="statsView" style="display:none;">
+      <div class="leader-head">
+        <h2>Statistici</h2>
+        <button class="btn-ghost-outline" id="btnStatsBack">Înapoi</button>
+      </div>
+      <div id="statsContent"></div>
+    </div>
+
+    <!-- MASTERY VIEW -->
+    <div id="masteryView" style="display:none;">
+      <div class="leader-head">
+        <h2>Progres pe cuvinte</h2>
+        <button class="btn-ghost-outline" id="btnMasteryBack">Înapoi</button>
+      </div>
+      <div id="masteryContent"></div>
+    </div>
+
+    <!-- LEVELS VIEW (cutii Leitner, joc Recapitulare Inteligenta) -->
+    <div id="levelsView" style="display:none;">
+      <div class="leader-head">
+        <h2>🧠 Cuvinte pe niveluri</h2>
+        <button class="btn-ghost-outline" id="btnLevelsBack">Înapoi</button>
+      </div>
+      <div class="stats-empty" style="margin-bottom:16px;">Toate cuvintele pornesc la Nivel 1. Un cuvânt urcă un nivel când îl răspunzi corect în Recapitulare Inteligentă, și coboară direct la Nivel 1 dacă îl greșești sau îl sari — mereu doar cuvântul respectiv, niciodată altele.</div>
+      <div id="levelsContent"></div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="calendarView" style="display:none;">
+      <div class="leader-head">
+        <h2>🔥 Streak zilnic</h2>
+        <button class="btn-ghost-outline" id="btnCalBack">Meniu</button>
+      </div>
+      <div class="streak-summary">
+        <div class="stat good"><span class="n" id="calCurrentStreak">0</span><span class="l">zile la rând</span></div>
+        <div class="stat"><span class="n" id="calLongestStreak">0</span><span class="l">record zile</span></div>
+        <div class="stat"><span class="n" id="calTotalDays">0</span><span class="l">zile jucate</span></div>
+      </div>
+      <div class="cal-nav">
+        <button class="btn-ghost-outline" id="btnCalPrev">‹</button>
+        <div class="cal-month-label" id="calMonthLabel"></div>
+        <button class="btn-ghost-outline" id="btnCalNext">›</button>
+      </div>
+      <div id="calGrid"></div>
+    </div>
+
+    <!-- SHOP VIEW -->
+    <div id="shopView" style="display:none;">
+      <div class="leader-head">
+        <h2>🛒 Shop</h2>
+      </div>
+      <div class="start-stats" style="margin-bottom:20px;">
+        <div class="stat points"><span class="n">⭐<span id="shopPoints">0</span></span><span class="l">puncte disponibile</span></div>
+      </div>
+      <div class="mode-card-list" id="shopCategoryList"></div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn-ghost-outline" id="btnShopBack">Meniu</button>
+      </div>
+    </div>
+
+    <!-- SHOP CATEGORY VIEW -->
+    <div id="shopCategoryView" style="display:none;">
+      <div class="leader-head">
+        <h2 id="shopCategoryTitle">Categorie</h2>
+        <button class="btn-ghost-outline" id="btnShopCategoryBack">Shop</button>
+      </div>
+      <div id="shopCategoryContent"></div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="profileView" style="display:none;">
+      <div class="leader-head">
+        <h2>👤 Profilul meu</h2>
+        <button class="btn-ghost-outline" id="btnProfileBack">Meniu</button>
+      </div>
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar">🧑‍🎓</div>
+        <div class="profile-name">Adelin</div>
+        <div class="profile-rank" id="profileRank">見習い (Minarai)</div>
+      </div>
+      <div class="stats-block" style="margin-top:20px;">
+        <div class="stats-numbers">
+          <div class="stat points"><span class="n">⭐<span id="profilePoints">0</span></span><span class="l">puncte</span></div>
+          <div class="stat"><span class="n" id="profilePet">🐱</span><span class="l">pet activ</span></div>
+          <div class="stat good"><span class="n" id="profileStreak">0</span><span class="l">streak zilnic</span></div>
+        </div>
+        <div class="stats-numbers" style="margin-top:10px;">
+          <div class="stat"><span class="n" id="profileHours">0h</span><span class="l">ore jucate</span></div>
+          <div class="stat"><span class="n" id="profileKnown">0</span><span class="l">cuvinte cunoscute</span></div>
+        </div>
+      </div>
+      <div class="stats-block">
+        <h3>Rank activ</h3>
+        <div class="picker-row" id="rankPicker"></div>
+      </div>
+      <div class="stats-block">
+        <h3>Pet activ</h3>
+        <div class="picker-row" id="petPicker"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot-note">Apasă <kbd>Enter</kbd> pentru a verifica un răspuns.</div>
+</div>
+
+<script>
+/* ============ DATE — cuvintele tale ============ */
+const DATA = [
+{k:"よろしくおねがいします",r:"yoroshikuonegaishimasu",m:["încântat de cunoștință","te rog ai grijă de mine","mă bazez pe tine"],p:"expresie",t:true,c:["general","prezentări"]},
+{k:"じゃない",r:"janai",m:["nu este","nu e"],p:"particulă",t:true,c:["general"]},
+{k:"そう",r:"sou",m:["aha","da exact","exact"],p:"interjecție",t:true,c:["general"]},
+{k:"かっこいい",r:"kakkoii",m:["ce tare","ce cool","tare","cool"],p:"adjectiv",t:false,c:["general","prieteni"]},
+{k:"おいしい",r:"oishii",m:["gustos","delicios"],p:"adjectiv",t:true,c:["restaurant","acasă"]},
+{k:"ずっと",r:"zutto",m:["tot timpul","mereu","continuu"],p:"adverb",t:true,c:["general"]},
+{k:"きれい",r:"kirei",m:["frumos","frumoasă","curat"],p:"adjectiv",t:true,c:["general"]},
+{k:"こころ",r:"kokoro",m:["inimă","suflet","minte"],p:"substantiv",t:false,c:["emoții"]},
+{k:"おとこ",r:"otoko",m:["bărbat","persoană de sex masculin"],p:"substantiv",t:true,c:["general"]},
+{k:"あぶない",r:"abunai",m:["periculos","nesigur"],p:"adjectiv",t:true,c:["stradă","general"]},
+{k:"きょう",r:"kyou",m:["azi","ziua de astăzi"],p:"substantiv",t:true,c:["general"]},
+{k:"むかう",r:"mukau",m:["a se îndrepta spre","a porni către","a se îndrepta"],p:"verb",t:false,c:["transport"]},
+{k:"はなす",r:"hanasu",m:["a vorbi","a spune"],p:"verb",t:true,c:["general","școală"]},
+{k:"はんぶん",r:"hanbun",m:["jumătate"],p:"substantiv",t:false,c:["gătit","general"]},
+{k:"いる",r:"iru",m:["a fi","a exista"],p:"verb",t:true,c:["general"]},
+{k:"ある",r:"aru",m:["a exista","a fi"],p:"verb",t:true,c:["general"]},
+{k:"どこ",r:"doko",m:["unde"],p:"pronume",t:true,c:["general"]},
+{k:"うそ",r:"uso",m:["minciună","serios","nu cred"],p:"substantiv",t:true,c:["general"]},
+{k:"おおきい",r:"ookii",m:["mare"],p:"adjectiv",t:true,c:["general"]},
+{k:"うまい",r:"umai",m:["bun","gustos","priceput","tare"],p:"adjectiv",t:true,c:["restaurant","general"]},
+{k:"めずらしい",r:"mezurashii",m:["rar","neobișnuit"],p:"adjectiv",t:false,c:["general"]},
+{k:"この",r:"kono",m:["acest","această"],p:"adjectiv",t:true,c:["general"]},
+{k:"その",r:"sono",m:["acel","acea"],p:"adjectiv",t:true,c:["general"]},
+{k:"こたえ",r:"kotae",m:["răspuns"],p:"substantiv",t:false,c:["școală"]},
+{k:"せい",r:"sei",m:["din cauza","vina"],p:"substantiv",t:false,c:["general"]},
+{k:"こっち",r:"kocchi",m:["pe aici","spre mine"],p:"pronume",t:false,c:["general"]},
+{k:"いえ",r:"ie",m:["casă","locuință","acasă"],p:"substantiv",t:true,c:["acasă"]},
+{k:"そして",r:"soshite",m:["și apoi","și"],p:"conjuncție",t:true,c:["general"]},
+{k:"かいもの",r:"kaimono",m:["cumpărături","shopping"],p:"substantiv",t:true,c:["magazin"]},
+{k:"こたえる",r:"kotaeru",m:["a răspunde"],p:"verb",t:false,c:["școală"]},
+{k:"ひと",r:"hito",m:["persoană","om"],p:"substantiv",t:true,c:["general"]},
+{k:"つよい",r:"tsuyoi",m:["puternic","tare"],p:"adjectiv",t:true,c:["general"]},
+{k:"しんせつ",r:"shinsetsu",m:["amabil","binevoitor"],p:"adjectiv",t:false,c:["general"]},
+{k:"やさい",r:"yasai",m:["legume"],p:"substantiv",t:true,c:["restaurant","acasă"]},
+{k:"にく",r:"niku",m:["carne"],p:"substantiv",t:true,c:["restaurant","acasă"]},
+{k:"だいじ",r:"daiji",m:["important","valoros","prețios"],p:"adjectiv",t:false,c:["general"]},
+{k:"かう",r:"kau",m:["a cumpăra"],p:"verb",t:true,c:["magazin"]},
+{k:"すてき",r:"suteki",m:["frumos","minunat","elegant"],p:"adjectiv",t:false,c:["general"]},
+{k:"もの",r:"mono",m:["lucru","obiect","ceva"],p:"substantiv",t:true,c:["general"]},
+{k:"こと",r:"koto",m:["lucru","fapt","acțiune","eveniment"],p:"substantiv",t:true,c:["general"]},
+{k:"しぬ",r:"shinu",m:["a muri"],p:"verb",t:false,c:["general"]},
+{k:"おもしろい",r:"omoshiroi",m:["interesant","amuzant"],p:"adjectiv",t:true,c:["general"]},
+{k:"いそぐ",r:"isogu",m:["a se grăbi"],p:"verb",t:false,c:["stradă","general"]},
+{k:"のこる",r:"nokoru",m:["a rămâne"],p:"verb",t:false,c:["general"]},
+{k:"やくそく",r:"yakusoku",m:["promisiune"],p:"substantiv",t:false,c:["general"]},
+{k:"おりる",r:"oriru",m:["a coborî"],p:"verb",t:false,c:["transport"]},
+{k:"きめる",r:"kimeru",m:["a decide","a hotărî"],p:"verb",t:false,c:["general"]},
+{k:"のる",r:"noru",m:["a urca"],p:"verb",t:true,c:["transport"]},
+{k:"あいて",r:"aite",m:["persoana cu care ai de-a face","adversar","partener"],p:"substantiv",t:false,c:["general"]},
+{k:"やばい",r:"yabai",m:["nebun","tare","grozav","grav","periculos"],p:"adjectiv",t:true,c:["general","prieteni"]},
+{k:"おそい",r:"osoi",m:["târziu","lent"],p:"adjectiv",t:true,c:["general"]},
+{k:"じゃなかった",r:"janakatta",m:["nu era","nu a fost"],p:"particulă",t:false,c:["gramatică"]},
+{k:"まで",r:"made",m:["până la","până"],p:"particulă",t:true,c:["gramatică"]},
+{k:"おす",r:"osu",m:["a apăsa","a împinge"],p:"verb",t:false,c:["general"]},
+{k:"りょうり",r:"ryouri",m:["mâncare","preparat culinar","gătit"],p:"substantiv",t:false,c:["restaurant","acasă"]},
+{k:"まちがい",r:"machigai",m:["greșeală","eroare"],p:"substantiv",t:false,c:["școală","general"]},
+{k:"たかい",r:"takai",m:["scump","înalt"],p:"adjectiv",t:true,c:["magazin","general"]},
+{k:"まつ",r:"matsu",m:["a aștepta"],p:"verb",t:true,c:["general"]},
+{k:"ながい",r:"nagai",m:["lung"],p:"adjectiv",t:true,c:["general"]},
+{k:"よし",r:"yoshi",m:["bine","în regulă","perfect"],p:"interjecție",t:false,c:["general"]},
+{k:"わかった",r:"wakatta",m:["am înțeles","înțeles"],p:"expresie",t:true,c:["general"]},
+{k:"わるい",r:"warui",m:["rău","prost","greșit"],p:"adjectiv",t:true,c:["general"]},
+{k:"いみ",r:"imi",m:["sens","semnificație"],p:"substantiv",t:false,c:["școală"]},
+{k:"でんわ",r:"denwa",m:["telefon","apel telefonic"],p:"substantiv",t:true,c:["acasă","general"]},
+{k:"かさ",r:"kasa",m:["umbrelă"],p:"substantiv",t:false,c:["general"]},
+{k:"ここ",r:"koko",m:["aici"],p:"pronume",t:true,c:["general"]},
+{k:"あっち",r:"acchi",m:["acolo","în direcția aceea"],p:"pronume",t:false,c:["general"]},
+{k:"くらい",r:"kurai",m:["întunecat","sumbru"],p:"adjectiv",t:false,c:["general"]},
+{k:"ごご",r:"gogo",m:["după-amiază"],p:"substantiv",t:true,c:["general"]},
+{k:"たべもの",r:"tabemono",m:["mâncare","alimente"],p:"substantiv",t:true,c:["restaurant","acasă"]},
+{k:"もうすぐ",r:"mousugu",m:["curând","în curând","imediat"],p:"adverb",t:false,c:["general"]},
+{k:"ところ",r:"tokoro",m:["loc","moment"],p:"substantiv",t:true,c:["general"]},
+{k:"りんご",r:"ringo",m:["măr"],p:"substantiv",t:true,c:["acasă","restaurant"]},
+{k:"あめ",r:"ame",m:["ploaie","bomboană"],p:"substantiv",t:true,c:["general"]},
+{k:"くる",r:"kuru",m:["a veni"],p:"verb",t:true,c:["general"]},
+{k:"わたし",r:"watashi",m:["eu"],p:"pronume",t:true,c:["general"]},
+{k:"する",r:"suru",m:["a face"],p:"verb",t:true,c:["general"]},
+{k:"もつ",r:"motsu",m:["a avea","a deține"],p:"verb",t:true,c:["general"]},
+{k:"かつ",r:"katsu",m:["a câștiga","a învinge"],p:"verb",t:false,c:["general"]},
+{k:"かえる",r:"kaeru",m:["a se întoarce acasă","a se duce acasă"],p:"verb",t:true,c:["acasă"]},
+{k:"すんでいる",r:"sundeiru",m:["a locui","a trăi"],p:"verb",t:false,c:["acasă"]},
+{k:"いちど",r:"ichido",m:["o dată","o singură dată"],p:"adverb",t:false,c:["general"]},
+{k:"あじ",r:"aji",m:["gust","aromă"],p:"substantiv",t:false,c:["restaurant"]},
+{k:"あそぶ",r:"asobu",m:["a se juca","a se distra"],p:"verb",t:true,c:["prieteni","general"]},
+{k:"かんがえる",r:"kangaeru",m:["a gândi","a se gândi"],p:"verb",t:true,c:["general"]},
+{k:"こわい",r:"kowai",m:["fricos","înfricoșător"],p:"adjectiv",t:true,c:["general"]},
+{k:"ゆめ",r:"yume",m:["vis"],p:"substantiv",t:false,c:["general"]},
+{k:"でんしゃ",r:"densha",m:["tren"],p:"substantiv",t:true,c:["transport"]},
+{k:"かく",r:"kaku",m:["a scrie"],p:"verb",t:true,c:["școală"]},
+{k:"よかった",r:"yokatta",m:["a fost bine","mă bucur","ce bine"],p:"expresie",t:true,c:["general"]},
+{k:"いっぱい",r:"ippai",m:["mult","plin","suficient"],p:"adjectiv",t:true,c:["general"]},
+{k:"しあわせ",r:"shiawase",m:["fericire"],p:"substantiv",t:false,c:["emoții"]},
+{k:"そうだ",r:"souda",m:["așa este","exact","am înțeles","ai dreptate"],p:"expresie",t:true,c:["general"]},
+{k:"おれ",r:"ore",m:["eu"],p:"pronume",t:true,c:["general"]},
+{k:"できる",r:"dekiru",m:["a putea","a fi capabil","a se realiza"],p:"verb",t:true,c:["general"]},
+{k:"そうか",r:"souka",m:["așa e","înțeleg","ah deci așa"],p:"expresie",t:true,c:["general"]},
+{k:"ひだり",r:"hidari",m:["stânga"],p:"substantiv",t:true,c:["general"]},
+{k:"って",r:"tte",m:["despre","se spune că"],p:"particulă",t:false,c:["gramatică"]},
+{k:"から",r:"kara",m:["de la","din","pentru că","deoarece"],p:"particulă",t:true,c:["gramatică"]},
+{k:"しる",r:"shiru",m:["a ști","a afla"],p:"verb",t:true,c:["general"]},
+{k:"います",r:"imasu",m:["a fi","a exista"],p:"verb",t:true,c:["general"]},
+{k:"あります",r:"arimasu",m:["a fi","a exista"],p:"verb",t:true,c:["general"]},
+{k:"おねがいします",r:"onegaishimasu",m:["vă rog","te rog"],p:"expresie",t:true,c:["general","magazin"]},
+{k:"だいじょうぶです",r:"daijoubudesu",m:["este în regulă","nu e nevoie"],p:"expresie",t:true,c:["general"]},
+{k:"はなし",r:"hanashi",m:["discuție","conversație"],p:"substantiv",t:false,c:["general"]},
+{k:"ともだち",r:"tomodachi",m:["prieten"],p:"substantiv",t:true,c:["prieteni","școală"]},
+{k:"いい",r:"ii",m:["bun","ok","plăcut","bine"],p:"adjectiv",t:true,c:["general"]},
+{k:"よくない",r:"yokunai",m:["nu e bun","nu e ok","rău"],p:"adjectiv",t:true,c:["general"]},
+{k:"ねむい",r:"nemui",m:["somnoros","mi-e somn"],p:"adjectiv",t:true,c:["acasă","general"]},
+{k:"ねる",r:"neru",m:["a dormi","a merge la culcare"],p:"verb",t:true,c:["acasă"]},
+{k:"あつい",r:"atsui",m:["cald","fierbinte"],p:"adjectiv",t:true,c:["general","restaurant"]},
+{k:"すごい",r:"sugoi",m:["uimitor","grozav","wow"],p:"interjecție",t:true,c:["general"]},
+{k:"むずかしい",r:"muzukashii",m:["greu","dificil"],p:"adjectiv",t:true,c:["școală","general"]},
+{k:"たべる",r:"taberu",m:["a mânca"],p:"verb",t:true,c:["restaurant","acasă"]},
+{k:"のむ",r:"nomu",m:["a bea"],p:"verb",t:true,c:["restaurant","acasă"]},
+{k:"じかん",r:"jikan",m:["timp","oră"],p:"substantiv",t:true,c:["general"]},
+{k:"すべて",r:"subete",m:["tot","toate","în totalitate"],p:"pronume",t:false,c:["general"]},
+{k:"てつだう",r:"tetsudau",m:["a ajuta"],p:"verb",t:true,c:["acasă","general"]},
+{k:"だ",r:"da",m:["este"],p:"particulă",t:true,c:["gramatică"]},
+{k:"よ",r:"yo",m:["particulă de accent","să știi că"],p:"particulă",t:true,c:["gramatică"]},
+{k:"か",r:"ka",m:["particulă de întrebare"],p:"particulă",t:true,c:["gramatică"]},
+{k:"も",r:"mo",m:["și","de asemenea","la fel"],p:"particulă",t:true,c:["gramatică"]},
+{k:"は",r:"wa",m:["particulă de temă","temă"],p:"particulă",t:true,c:["gramatică"]},
+{k:"が",r:"ga",m:["particulă de subiect","subiect"],p:"particulă",t:true,c:["gramatică"]},
+{k:"を",r:"o",m:["particulă de obiect direct","obiect direct"],p:"particulă",t:true,c:["gramatică"]},
+{k:"へ",r:"e",m:["către","spre"],p:"particulă",t:true,c:["gramatică"]},
+{k:"とか",r:"toka",m:["de exemplu","și altele"],p:"particulă",t:false,c:["gramatică"]},
+{k:"に",r:"ni",m:["particulă de destinație, timp sau loc"],p:"particulă",t:true,c:["gramatică"]},
+{k:"の",r:"no",m:["particulă de posesie","al","a","ai","ale","de"],p:"particulă",t:true,c:["gramatică"]},
+{k:"と",r:"to",m:["și","cu"],p:"particulă",t:true,c:["gramatică"]},
+{k:"で",r:"de",m:["particulă de loc, mijloc sau cauză"],p:"particulă",t:true,c:["gramatică"]},
+{k:"ね",r:"ne",m:["nu-i așa?","corect?","particulă de confirmare"],p:"particulă",t:true,c:["gramatică"]},
+{k:"な",r:"na",m:["particulă de accent casual","hei, știi"],p:"particulă",t:true,c:["gramatică"]},
+{k:"けど",r:"kedo",m:["dar","însă"],p:"particulă",t:true,c:["gramatică"]},
+{k:"だけ",r:"dake",m:["doar","numai"],p:"particulă",t:true,c:["gramatică"]},
+{k:"しか",r:"shika",m:["doar (cu negație)","numai (cu negație)"],p:"particulă",t:false,c:["gramatică"]},
+{k:"のに",r:"noni",m:["deși","cu toate că"],p:"particulă",t:false,c:["gramatică"]},
+];
+
+/* exemple scurte pentru cardurile de particule (Tips & Tricks) */
+const PARTICLE_EXAMPLES = {
+  "だ": {jp:"ぼくはがくせいだ", r:"boku wa gakusei da.", ro:"Eu sunt student."},
+  "よ": {jp:"いくよ", r:"iku yo.", ro:"Merg, să știi."},
+  "か": {jp:"げんきですか", r:"genki desu ka.", ro:"Ce mai faci?"},
+  "も": {jp:"わたしも", r:"watashi mo.", ro:"Și eu."},
+  "は": {jp:"わたしはがくせいです", r:"watashi wa gakusei desu.", ro:"Eu sunt student."},
+  "が": {jp:"ねこがいる", r:"neko ga iru.", ro:"Este o pisică aici."},
+  "を": {jp:"みずをのむ", r:"mizu wo nomu.", ro:"Beau apă."},
+  "に": {jp:"がっこうにいく", r:"gakkou ni iku.", ro:"Merg la școală."},
+  "の": {jp:"わたしのほん", r:"watashi no hon.", ro:"Cartea mea."},
+  "と": {jp:"ねこといぬ", r:"neko to inu.", ro:"Pisică și câine."},
+  "で": {jp:"がっこうでべんきょうする", r:"gakkou de benkyou suru.", ro:"Studiez la școală."},
+  "ね": {jp:"おいしいね", r:"oishii ne.", ro:"E bun, nu-i așa?"},
+  "な": {jp:"そうだな", r:"souda na.", ro:"Așa e, nu-i așa (casual)."},
+  "けど": {jp:"たかいけど、おいしい", r:"takai kedo, oishii.", ro:"E scump, dar e bun."},
+  "だけ": {jp:"これだけ", r:"kore dake.", ro:"Doar asta."},
+  "しか": {jp:"みずしかない", r:"mizu shika nai.", ro:"Nu-i decât apă."},
+  "のに": {jp:"あめなのにでかける", r:"ame nanoni dekakeru.", ro:"Deși plouă, ies afară."}
+};
+
+/* exemple scurte in romaji pentru Ajutor, cu cuvantul tinta evidentiat */
+const DIFFICULTY = {
+  "よろしくおねがいします":"usor",
+  "そう":"usor",
+  "かっこいい":"mediu",
+  "おいしい":"usor",
+  "ずっと":"mediu",
+  "きれい":"usor",
+  "こころ":"mediu",
+  "おとこ":"mediu",
+  "あぶない":"mediu",
+  "きょう":"usor",
+  "むかう":"greut",
+  "はなす":"usor",
+  "はんぶん":"mediu",
+  "いる":"usor",
+  "ある":"usor",
+  "どこ":"usor",
+  "うそ":"usor",
+  "おおきい":"usor",
+  "うまい":"mediu",
+  "めずらしい":"greut",
+  "この":"usor",
+  "その":"usor",
+  "こたえ":"mediu",
+  "せい":"greut",
+  "こっち":"mediu",
+  "いえ":"usor",
+  "そして":"mediu",
+  "かいもの":"mediu",
+  "こたえる":"mediu",
+  "ひと":"usor",
+  "つよい":"usor",
+  "しんせつ":"mediu",
+  "やさい":"mediu",
+  "にく":"mediu",
+  "だいじ":"mediu",
+  "かう":"usor",
+  "すてき":"mediu",
+  "もの":"usor",
+  "こと":"usor",
+  "しぬ":"mediu",
+  "おもしろい":"usor",
+  "いそぐ":"mediu",
+  "のこる":"greut",
+  "やくそく":"mediu",
+  "おりる":"mediu",
+  "きめる":"mediu",
+  "のる":"usor",
+  "あいて":"greut",
+  "やばい":"usor",
+  "おそい":"mediu",
+  "おす":"mediu",
+  "りょうり":"mediu",
+  "まちがい":"mediu",
+  "たかい":"usor",
+  "まつ":"usor",
+  "ながい":"usor",
+  "よし":"mediu",
+  "わかった":"usor",
+  "わるい":"usor",
+  "いみ":"mediu",
+  "でんわ":"mediu",
+  "かさ":"dificil",
+  "ここ":"usor",
+  "あっち":"mediu",
+  "くらい":"mediu",
+  "ごご":"mediu",
+  "たべもの":"mediu",
+  "もうすぐ":"mediu",
+  "ところ":"mediu",
+  "りんご":"greut",
+  "あめ":"mediu",
+  "くる":"usor",
+  "わたし":"usor",
+  "する":"usor",
+  "もつ":"mediu",
+  "かつ":"mediu",
+  "かえる":"usor",
+  "すんでいる":"mediu",
+  "いちど":"mediu",
+  "あじ":"greut",
+  "あそぶ":"mediu",
+  "かんがえる":"mediu",
+  "こわい":"mediu",
+  "ゆめ":"mediu",
+  "でんしゃ":"mediu",
+  "かく":"usor",
+  "よかった":"usor",
+  "いっぱい":"mediu",
+  "しあわせ":"mediu",
+  "そうだ":"usor",
+  "おれ":"usor",
+  "できる":"usor",
+  "そうか":"usor",
+  "ひだり":"mediu",
+  "しる":"usor",
+  "います":"usor",
+  "あります":"usor",
+  "おねがいします":"usor",
+  "だいじょうぶです":"usor",
+  "はなし":"mediu",
+  "ともだち":"usor",
+  "いい":"usor",
+  "よくない":"usor",
+  "ねむい":"mediu",
+  "ねる":"usor",
+  "あつい":"usor",
+  "すごい":"usor",
+  "むずかしい":"mediu",
+  "たべる":"usor",
+  "のむ":"usor",
+  "じかん":"usor",
+  "すべて":"greut",
+  "てつだう":"mediu",
+};
+
+const WORD_EMOJI = {
+  "よろしくおねがいします":"🙏",
+  "そう":"👍",
+  "かっこいい":"😎",
+  "おいしい":"😋",
+  "ずっと":"⏳",
+  "きれい":"🌸",
+  "こころ":"❤️",
+  "おとこ":"👨",
+  "あぶない":"⚠️",
+  "きょう":"📅",
+  "むかう":"➡️",
+  "はなす":"🗣️",
+  "はんぶん":"➗",
+  "いる":"🐾",
+  "ある":"📦",
+  "どこ":"📍",
+  "うそ":"🤥",
+  "おおきい":"🐘",
+  "うまい":"🍜",
+  "めずらしい":"🦄",
+  "この":"👉",
+  "その":"👈",
+  "こたえ":"💡",
+  "せい":"🌧️",
+  "こっち":"↪️",
+  "いえ":"🏠",
+  "そして":"➕",
+  "かいもの":"🛍️",
+  "こたえる":"💬",
+  "ひと":"🧑",
+  "つよい":"💪",
+  "しんせつ":"🤝",
+  "やさい":"🥦",
+  "にく":"🍖",
+  "だいじ":"💎",
+  "かう":"🛒",
+  "すてき":"✨",
+  "もの":"📦",
+  "こと":"📋",
+  "しぬ":"💀",
+  "おもしろい":"😄",
+  "いそぐ":"🏃",
+  "のこる":"🍽️",
+  "やくそく":"🤙",
+  "おりる":"⬇️",
+  "きめる":"✅",
+  "のる":"🚃",
+  "あいて":"🤼",
+  "やばい":"😱",
+  "おそい":"🐌",
+  "おす":"👉",
+  "りょうり":"🍳",
+  "まちがい":"❌",
+  "たかい":"💰",
+  "まつ":"⏳",
+  "ながい":"📏",
+  "よし":"👍",
+  "わかった":"✅",
+  "わるい":"👎",
+  "いみ":"🧠",
+  "でんわ":"📞",
+  "かさ":"☂️",
+  "ここ":"📍",
+  "あっち":"↗️",
+  "くらい":"🌑",
+  "ごご":"🌇",
+  "たべもの":"🍱",
+  "もうすぐ":"⏰",
+  "ところ":"📍",
+  "りんご":"🍎",
+  "あめ":"🌧️",
+  "くる":"🚶",
+  "わたし":"🙋",
+  "する":"⚙️",
+  "もつ":"🤲",
+  "かつ":"🏆",
+  "かえる":"🔙",
+  "すんでいる":"🏘️",
+  "いちど":"1️⃣",
+  "あじ":"👅",
+  "あそぶ":"🎮",
+  "かんがえる":"🤔",
+  "こわい":"😨",
+  "ゆめ":"💭",
+  "でんしゃ":"🚃",
+  "かく":"✍️",
+  "よかった":"😌",
+  "いっぱい":"🔋",
+  "しあわせ":"😊",
+  "そうだ":"👍",
+  "おれ":"🙋‍♂️",
+  "できる":"💪",
+  "そうか":"💭",
+  "ひだり":"⬅️",
+  "しる":"📚",
+  "います":"🐕",
+  "あります":"📦",
+  "おねがいします":"🙏",
+  "だいじょうぶです":"👌",
+  "はなし":"💬",
+  "ともだち":"👬",
+  "いい":"👍",
+  "よくない":"👎",
+  "ねむい":"😴",
+  "ねる":"🛌",
+  "あつい":"🥵",
+  "すごい":"🤩",
+  "むずかしい":"🧩",
+  "たべる":"🍽️",
+  "のむ":"🥤",
+  "じかん":"⏰",
+  "すべて":"🌐",
+  "てつだう":"🤝",
+};
+
+const VOCAB_EXAMPLES = {
+  "よろしくおねがいします":"hajimemashite, yoroshikuonegaishimasu.",
+  "そう":"sou, sore de ii.",
+  "かっこいい":"kimi wa kakkoii ne.",
+  "おいしい":"kono ryouri wa oishii.",
+  "ずっと":"kimi no koto wo zutto matsu.",
+  "きれい":"kono hana wa kirei da.",
+  "こころ":"kokoro ga itai.",
+  "おとこ":"ano otoko wa tsuyoi.",
+  "あぶない":"koko wa abunai yo.",
+  "きょう":"kyou wa isogashii.",
+  "むかう":"gakkou ni mukau.",
+  "はなす":"kare to hanasu.",
+  "はんぶん":"ringo no hanbun wo taberu.",
+  "いる":"neko ga heya ni iru.",
+  "ある":"koko ni hon ga aru.",
+  "どこ":"toire wa doko desu ka.",
+  "うそ":"sore wa uso da.",
+  "おおきい":"kono inu wa ookii.",
+  "うまい":"kono ramen wa umai.",
+  "めずらしい":"kore wa mezurashii mono da.",
+  "この":"kono hon wa omoshiroi.",
+  "その":"sono kaban wa dare no.",
+  "こたえ":"kotae ga wakaranai.",
+  "せい":"ame no sei da.",
+  "こっち":"kocchi ni kite.",
+  "いえ":"watashi no ie wa chiisai.",
+  "そして":"benkyou shita. soshite neta.",
+  "かいもの":"eki mae de kaimono suru.",
+  "こたえる":"shitsumon ni kotaeru.",
+  "ひと":"ano hito wa sensei da.",
+  "つよい":"kare wa totemo tsuyoi.",
+  "しんせつ":"kanojo wa shinsetsu da.",
+  "やさい":"yasai wo takusan taberu.",
+  "にく":"niku ga daisuki da.",
+  "だいじ":"kazoku wa daiji da.",
+  "かう":"atarashii kutsu wo kau.",
+  "すてき":"totemo suteki na fuku da.",
+  "もの":"kore wa daiji na mono da.",
+  "こと":"sono koto wo oboete iru.",
+  "しぬ":"inu wa itsuka shinu.",
+  "おもしろい":"kono eiga wa omoshiroi.",
+  "いそぐ":"gakkou e isogu.",
+  "のこる":"gohan ga nokoru.",
+  "やくそく":"yakusoku wo mamoru.",
+  "おりる":"tsugi no eki de oriru.",
+  "きめる":"mirai wo jibun de kimeru.",
+  "のる":"densha ni noru.",
+  "あいて":"shiai no aite wa tsuyoi.",
+  "やばい":"kore wa yabai zo.",
+  "おそい":"kare no henji wa osoi.",
+  "おす":"botan wo osu.",
+  "りょうり":"haha no ryouri wa oishii.",
+  "まちがい":"kotae ga machigai datta.",
+  "たかい":"kono kaban wa takai.",
+  "まつ":"koko de matsu.",
+  "ながい":"kanojo no kami wa nagai.",
+  "よし":"yoshi, ganbarou.",
+  "わかった":"a, wakatta.",
+  "わるい":"gomen, watashi ga warui.",
+  "いみ":"kono kotoba no imi ga wakaranai.",
+  "でんわ":"haha ni denwa suru.",
+  "かさ":"ame da kara kasa wo motsu.",
+  "ここ":"neko wa koko ni iru.",
+  "あっち":"kaban wa acchi ni aru.",
+  "くらい":"heya ga kurai.",
+  "ごご":"gogo ni au.",
+  "たべもの":"suki na tabemono wa nan.",
+  "もうすぐ":"mousugu tsuku.",
+  "ところ":"ii tokoro wo shitte iru.",
+  "りんご":"akai ringo wo kau.",
+  "あめ":"kyou wa ame da.",
+  "くる":"tomodachi ga kuru.",
+  "わたし":"watashi wa gakusei desu.",
+  "する":"benkyou wo suru.",
+  "もつ":"kasa wo motsu.",
+  "かつ":"shiai ni katsu.",
+  "かえる":"ie ni kaeru.",
+  "すんでいる":"tokyo ni sundeiru.",
+  "いちど":"mou ichido itte.",
+  "あじ":"kono suupu wa ii aji da.",
+  "あそぶ":"kouen de asobu.",
+  "かんがえる":"shourai wo kangaeru.",
+  "こわい":"ano eiga wa kowai.",
+  "ゆめ":"ii yume wo mita.",
+  "でんしゃ":"densha ni noru.",
+  "かく":"tegami wo kaku.",
+  "よかった":"buji de yokatta.",
+  "いっぱい":"onaka ga ippai da.",
+  "しあわせ":"ima, totemo shiawase da.",
+  "そうだ":"souda, kimi no iu toori da.",
+  "おれ":"ore wa tsuyoi.",
+  "できる":"kimi nara dekiru.",
+  "そうか":"souka, wakatta.",
+  "ひだり":"hidari ni magatte.",
+  "しる":"sono hanashi wo shiru.",
+  "います":"neko ga imasu.",
+  "あります":"koko ni hon ga arimasu.",
+  "おねがいします":"kore wo onegaishimasu.",
+  "だいじょうぶです":"daijoubudesu, arigatou.",
+  "はなし":"sono hanashi wa omoshiroi.",
+  "ともだち":"kare wa ii tomodachi da.",
+  "いい":"kore wa ii kangae da.",
+  "よくない":"sore wa yokunai.",
+  "ねむい":"totemo nemui.",
+  "ねる":"hayaku neru.",
+  "あつい":"kyou wa totemo atsui.",
+  "すごい":"sugoi ne.",
+  "むずかしい":"kono mondai wa muzukashii.",
+  "たべる":"gohan wo taberu.",
+  "のむ":"mizu wo nomu.",
+  "じかん":"jikan ga nai.",
+  "すべて":"subete wakatta.",
+  "てつだう":"haha wo tetsudau.",
+};
+
+const VOCAB = DATA.filter(d => d.p !== 'particulă');
+const PARTICLES = DATA.filter(d => d.p === 'particulă').map(d => ({...d, ex: PARTICLE_EXAMPLES[d.k] || null}));
+const DATA_BY_KANA = {};
+DATA.forEach(d => { DATA_BY_KANA[d.k] = d; });
+
+const Q_TIME = 30;   // secunde maxim per raspuns
+const TIP_TIME = 30; // secunde afisare card particule
+const TIP_LOCK_SECONDS = 5; // secunde obligatorii inainte sa poata fi sarit
+const TIP_CHANCE = 0.10; // ~10% sansa intre intrebari
+
+/* ============ MEMORIE (localStorage, cu fallback in memorie) ============ */
+const LS_GAMESTATS = 'tangochou_game_stats';
+const LS_ROUNDS = 'tangochou_rounds_played';
+const LS_TOTALPOINTS = 'tangochou_total_points';
+const LS_CUSTOM = 'tangochou_custom_synonyms';
+const LS_OVERRIDES = 'tangochou_overrides';
+const LS_NOTES = 'tangochou_notes';
+const LS_PLAYTIME = 'tangochou_total_playtime';
+const LS_SESSIONS = 'tangochou_play_sessions';
+const LS_ROMAJI_HIDDEN = 'tangochou_romaji_hidden';
+const LS_WORDBOXES = 'tangochou_word_boxes';
+const LS_PET = 'tangochou_selected_pet';
+const LS_RANK = 'tangochou_selected_rank';
+/* chei vechi, dinainte de a exista mai multe moduri de joc — folosite doar pentru migrare */
+const LEGACY_LS_BEST = 'tangochou_best_streak';
+const LEGACY_LS_BOARD = 'tangochou_leaderboard';
+
+const GAME_MODES = ['classic','smart','reverse'];
+let currentMode = 'classic';
+let gameStats = { classic:{best:0,board:[]}, smart:{best:0,board:[]}, reverse:{best:0,board:[]} };
+let best = 0, board = []; // "pointer" catre gameStats[currentMode] - vezi loadModeStats/persist
+let roundsPlayed = 0, totalPoints = 0, customSynonyms = {}, overrides = {}, notes = {};
+let totalPlaySeconds = 0, playSessions = [];
+let romajiHidden = false;
+let wordBoxes = {}; // { kana: 1..5 } - folosit doar de modul "Recapitulare Inteligenta"
+let selectedPet = 'neko';
+let selectedRank = 'minarai';
+try{
+  const storedGameStats = JSON.parse(localStorage.getItem(LS_GAMESTATS) || 'null');
+  if(storedGameStats){
+    GAME_MODES.forEach(m=>{ gameStats[m] = storedGameStats[m] || { best:0, board:[] }; });
+  } else {
+    /* migrare de la versiunea veche, cu un singur mod de joc */
+    const legacyBest = parseInt(localStorage.getItem(LEGACY_LS_BEST) || '0', 10) || 0;
+    const legacyBoard = JSON.parse(localStorage.getItem(LEGACY_LS_BOARD) || '[]') || [];
+    gameStats.classic = { best: legacyBest, board: legacyBoard };
+  }
+  roundsPlayed = parseInt(localStorage.getItem(LS_ROUNDS) || '0', 10) || 0;
+  totalPoints = parseInt(localStorage.getItem(LS_TOTALPOINTS) || '0', 10) || 0;
+  customSynonyms = JSON.parse(localStorage.getItem(LS_CUSTOM) || '{}') || {};
+  overrides = JSON.parse(localStorage.getItem(LS_OVERRIDES) || '{}') || {};
+  notes = JSON.parse(localStorage.getItem(LS_NOTES) || '{}') || {};
+  totalPlaySeconds = parseInt(localStorage.getItem(LS_PLAYTIME) || '0', 10) || 0;
+  playSessions = JSON.parse(localStorage.getItem(LS_SESSIONS) || '[]') || [];
+  romajiHidden = localStorage.getItem(LS_ROMAJI_HIDDEN) === '1';
+  wordBoxes = JSON.parse(localStorage.getItem(LS_WORDBOXES) || '{}') || {};
+  selectedPet = localStorage.getItem(LS_PET) || 'neko';
+  selectedRank = localStorage.getItem(LS_RANK) || 'minarai';
+}catch(e){ /* stocarea locala nu e disponibila aici; se continua doar in memorie pentru aceasta sesiune */ }
+
+/* incarca best/board pentru modul curent (apelat la intrarea intr-un mod de joc) */
+function loadModeStats(mode){
+  best = gameStats[mode].best;
+  board = gameStats[mode].board;
+}
+
+function persist(){
+  try{
+    gameStats[currentMode].best = best;
+    gameStats[currentMode].board = board;
+    localStorage.setItem(LS_GAMESTATS, JSON.stringify(gameStats));
+    localStorage.setItem(LS_ROUNDS, String(roundsPlayed));
+    localStorage.setItem(LS_TOTALPOINTS, String(totalPoints));
+  }catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+function persistWordBoxes(){
+  try{ localStorage.setItem(LS_WORDBOXES, JSON.stringify(wordBoxes)); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+/* ============ SHOP (vitrina) — momentan doar placeholder, fara preturi reale ============ */
+const SHOP_RANKS = [
+  { id:'minarai',  emoji:'🔰', label:'見習い (Minarai)',  desc:'Novice — rangul de start' },
+  { id:'deshi',    emoji:'📘', label:'弟子 (Deshi)',      desc:'Discipol' },
+  { id:'tatsujin', emoji:'🎖️', label:'達人 (Tatsujin)',  desc:'Maestru' },
+  { id:'densetsu', emoji:'👑', label:'伝説 (Densetsu)',   desc:'Legendă' }
+];
+const SHOP_PETS = [
+  { id:'neko',    emoji:'🐱', label:'Neko',    desc:'O pisică curioasă' },
+  { id:'inu',     emoji:'🐶', label:'Inu',     desc:'Un câine loial' },
+  { id:'kitsune', emoji:'🦊', label:'Kitsune', desc:'O vulpe vicleană' },
+  { id:'panda',   emoji:'🐼', label:'Panda',   desc:'Un panda relaxat' }
+];
+const SHOP_PLACEHOLDER_CATEGORIES = [
+  { id:'themes',  emoji:'🎨', label:'Teme',        desc:'Palete de culori noi pentru aplicație' },
+  { id:'effects', emoji:'✨', label:'Efecte',      desc:'Animații speciale pentru streak-uri și răspunsuri corecte' },
+  { id:'frames',  emoji:'🖼️', label:'Rame profil', desc:'Rame decorative pentru poza de profil' }
+];
+
+function persistSelection(){
+  try{
+    localStorage.setItem(LS_PET, selectedPet);
+    localStorage.setItem(LS_RANK, selectedRank);
+  }catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+function getPetById(id){ return SHOP_PETS.find(p=>p.id===id) || SHOP_PETS[0]; }
+function getRankById(id){ return SHOP_RANKS.find(r=>r.id===id) || SHOP_RANKS[0]; }
+
+function persistPlaytime(){
+  try{
+    localStorage.setItem(LS_PLAYTIME, String(totalPlaySeconds));
+    localStorage.setItem(LS_SESSIONS, JSON.stringify(playSessions));
+  }catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+/* adauga durata unei runde incheiate la timpul total petrecut jucand */
+function recordPlaySession(durationSeconds){
+  if(!durationSeconds || durationSeconds <= 0) return;
+  totalPlaySeconds += durationSeconds;
+  playSessions.push({ ts: Date.now(), duration: durationSeconds });
+  if(playSessions.length > 2000) playSessions = playSessions.slice(playSessions.length - 2000);
+  persistPlaytime();
+}
+
+function computePlaytime(sinceTs){
+  if(sinceTs <= 0) return totalPlaySeconds;
+  return playSessions.filter(s => s.ts >= sinceTs).reduce((sum,s)=> sum + s.duration, 0);
+}
+
+function fmtLongDuration(totalSeconds){
+  const h = Math.floor(totalSeconds/3600);
+  const m = Math.floor((totalSeconds%3600)/60);
+  const s = totalSeconds%60;
+  if(h > 0) return h+'h '+m+'m';
+  if(m > 0) return m+'m '+s+'s';
+  return s+'s';
+}
+
+
+function persistCustomSynonyms(){
+  try{ localStorage.setItem(LS_CUSTOM, JSON.stringify(customSynonyms)); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+function persistOverrides(){
+  try{ localStorage.setItem(LS_OVERRIDES, JSON.stringify(overrides)); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+function persistNotes(){
+  try{ localStorage.setItem(LS_NOTES, JSON.stringify(notes)); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+/* salveaza sau sterge notita unui cuvant, dupa kana */
+function saveNote(kana, text){
+  const clean = (text || '').trim();
+  if(clean){ notes[kana] = clean; } else { delete notes[kana]; }
+  persistNotes();
+}
+
+/* ============ ISTORIC RASPUNSURI (pentru statistici) ============ */
+const LS_ANSWERLOG = 'tangochou_answer_log';
+let answerLog = [];
+try{ answerLog = JSON.parse(localStorage.getItem(LS_ANSWERLOG) || '[]') || []; }catch(e){}
+
+function persistAnswerLog(){
+  try{ localStorage.setItem(LS_ANSWERLOG, JSON.stringify(answerLog)); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+}
+
+/* status: 'correct' | 'wrong' | 'skip'. Returneaza intrarea, ca sa poata fi
+   corectata ulterior (ex: cand apesi "Cuvant corect" dupa un raspuns gresit) */
+function logAnswer(item, status){
+  const entry = { ts: Date.now(), status, pos: item.p, tier: DIFFICULTY[item.k] || 'mediu', kana: item.k };
+  answerLog.push(entry);
+  if(answerLog.length > 5000) answerLog = answerLog.slice(answerLog.length - 5000);
+  persistAnswerLog();
+  return entry;
+}
+
+
+/* adauga permanent un raspuns nou ca fiind corect pentru un cuvant anume (dupa kana) */
+function addCustomSynonym(kana, text){
+  const clean = (text || '').trim();
+  if(!clean) return;
+  if(!customSynonyms[kana]) customSynonyms[kana] = [];
+  const norm = normalize(clean);
+  const already = customSynonyms[kana].some(s => normalize(s) === norm);
+  if(!already){
+    customSynonyms[kana].push(clean);
+    persistCustomSynonyms();
+  }
+}
+
+/* returneaza toate sinonimele acceptate pentru un cuvant: traducerile editate manual
+   (daca exista), cele originale altfel, plus orice sinonim adaugat rapid din joc */
+function getMeaningsFor(item){
+  const base = (overrides[item.k] && overrides[item.k].length) ? overrides[item.k] : item.m;
+  const extra = customSynonyms[item.k] || [];
+  return extra.length ? base.concat(extra) : base;
+}
+
+/* ============ POTRIVIRE RASPUNS (sinonime + tolerant la greseli/forme diferite) ============ */
+const STOPWORDS = new Set(["a","ai","ale","al","de","la","in","pe","cu","si","se","o","un","e","este","ce","ca","sa","nu","mai","din","spre","catre","pentru"]);
+
+function normalize(str){
+  return str
+    .toLowerCase()
+    .replace(/ă/g,'a').replace(/â/g,'a').replace(/î/g,'i')
+    .replace(/ș/g,'s').replace(/ş/g,'s').replace(/ț/g,'t').replace(/ţ/g,'t')
+    .replace(/[^\p{L}\p{N}\s]/gu,'')
+    .trim()
+    .replace(/\s+/g,' ');
+}
+
+function tokenize(str){
+  return normalize(str).split(' ').filter(w => w && !STOPWORDS.has(w));
+}
+
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(m===0) return n;
+  if(n===0) return m;
+  const dp = new Array(n+1);
+  for(let j=0;j<=n;j++) dp[j]=j;
+  for(let i=1;i<=m;i++){
+    let prev = dp[0];
+    dp[0] = i;
+    for(let j=1;j<=n;j++){
+      const temp = dp[j];
+      dp[j] = Math.min(
+        dp[j]+1,
+        dp[j-1]+1,
+        prev + (a[i-1]===b[j-1] ? 0 : 1)
+      );
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+function wordFuzzyMatch(w1,w2){
+  if(w1===w2) return true;
+  const maxLen = Math.max(w1.length, w2.length);
+  if(maxLen<=3) return false;
+  const threshold = maxLen<=5 ? 1 : (maxLen<=9 ? 2 : 3);
+  return levenshtein(w1,w2) <= threshold;
+}
+
+function isMatch(userAnswer, meanings){
+  const u = normalize(userAnswer);
+  if(!u) return false;
+
+  /* trecerea 1: potrivire exacta sau ca sub-sir, pe fiecare sinonim intreg */
+  for(const m of meanings){
+    const n = normalize(m);
+    if(!n) continue;
+    if(u === n) return true;
+    if(n.length >= 3 && (u.includes(n) || n.includes(u))) return true;
+  }
+
+  /* trecerea 2: potrivire flexibila pe cuvinte — tolereaza "a manca" vs "manca",
+     mici greseli de scriere, sau alta formulare a aceluiasi sens */
+  const userTokens = tokenize(userAnswer);
+  if(userTokens.length === 0) return false;
+  const meaningTokens = new Set();
+  meanings.forEach(m => tokenize(m).forEach(t => meaningTokens.add(t)));
+  if(meaningTokens.size === 0) return false;
+
+  for(const ut of userTokens){
+    let ok = false;
+    for(const mt of meaningTokens){
+      if(wordFuzzyMatch(ut, mt)){ ok = true; break; }
+    }
+    if(!ok) return false;
+  }
+  return true;
+}
+
+/* verificare pentru modul "Directie Inversa": utilizatorul scrie romaji, nu traducerea */
+function isMatchReverse(userAnswer, item){
+  const u = normalize(userAnswer);
+  if(!u) return false;
+  const target = normalize(item.r);
+  if(u === target) return true;
+  const maxLen = Math.max(u.length, target.length);
+  if(maxLen < 4) return false;
+  const threshold = maxLen<=6 ? 1 : (maxLen<=10 ? 2 : 3);
+  return levenshtein(u, target) <= threshold;
+}
+
+function pad(n){ return String(n).padStart(3,'0'); }
+function fmtTime(totalSeconds){
+  const m = Math.floor(totalSeconds/60);
+  const s = totalSeconds%60;
+  return m+':'+String(s).padStart(2,'0');
+}
+function fmtDateTime(iso){
+  try{
+    const d = new Date(iso);
+    return d.toLocaleString('ro-RO', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }catch(e){ return iso; }
+}
+function contextLabel(c){ return c.charAt(0).toUpperCase()+c.slice(1); }
+
+function highlightWordInSentence(sentence, targetRomaji){
+  const target = targetRomaji.toLowerCase();
+  return sentence.split(/(\s+)/).map(chunk=>{
+    if(/^\s+$/.test(chunk)) return chunk;
+    const core = chunk.replace(/[.,!?]+$/,'');
+    const trail = chunk.slice(core.length);
+    if(core.toLowerCase() === target){
+      return '<mark class="hl-word">'+core+'</mark>'+trail;
+    }
+    return chunk;
+  }).join('');
+}
+
+function renderHelp(item){
+  const sentence = VOCAB_EXAMPLES[item.k];
+  const exampleHtml = (sentence && currentMode !== 'reverse')
+    ? '<dt>Exemplu</dt><dd class="help-example">'+highlightWordInSentence(sentence, item.r)+'</dd>'
+    : '';
+  const emoji = WORD_EMOJI[item.k];
+  const emojiHtml = emoji ? '<div class="help-emoji">'+emoji+'</div>' : '';
+  return '<dl>'
+    + emojiHtml
+    + '<dt>Top 100 cele mai folosite</dt><dd>'+(item.t ? 'Da' : 'Nu') +'</dd>'
+    + '<dt>Folosit în</dt><dd>'+ item.c.map(c=>'<span class="tag">'+contextLabel(c)+'</span>').join('') +'</dd>'
+    + exampleHtml
+    + '</dl>';
+}
+
+/* ============ STARE JOC ============ */
+let bag = [];
+let lastShownKana = null;
+let lastTipKana = null;
+let roundStreak = 0;
+let roundScore = 0;
+let roundStartTime = 0;
+let roundClockInterval = null;
+let perQTimer = null;
+let perQRemaining = Q_TIME;
+let tipTimer = null;
+let tipUnlockTimer = null;
+let tipRemaining = TIP_TIME;
+let currentItem = null;
+let answered = false;
+let pendingFailure = null;
+let lastUserAnswer = '';
+
+const el = id => document.getElementById(id);
+const card = el('card');
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* ============ REZERVA DE CUVINTE (evita repetitii timpurii) ============ */
+function refillBagIfNeeded(){
+  if(bag.length === 0){
+    bag = shuffle(VOCAB);
+    if(lastShownKana && bag.length>1 && bag[0].k === lastShownKana){
+      const swapIdx = 1 + Math.floor(Math.random()*(bag.length-1));
+      [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
+    }
+  }
+}
+function drawNextItem(){
+  if(currentMode === 'smart') return pickWeightedWord();
+  refillBagIfNeeded();
+  const item = bag.shift();
+  lastShownKana = item.k;
+  return item;
+}
+function pickParticle(){
+  let p = PARTICLES[Math.floor(Math.random()*PARTICLES.length)];
+  if(PARTICLES.length>1){
+    let tries=0;
+    while(p.k===lastTipKana && tries<5){
+      p = PARTICLES[Math.floor(Math.random()*PARTICLES.length)];
+      tries++;
+    }
+  }
+  lastTipKana = p.k;
+  return p;
+}
+
+/* ============ VIEW SWITCHING ============ */
+const MODE_META = {
+  classic: { label: 'Clasic', emoji: '🎯' },
+  smart:   { label: 'Recapitulare Inteligentă', emoji: '🧠' },
+  reverse: { label: 'Direcție Inversă', emoji: '🔄' }
+};
+
+function showView(name){
+  el('startView').style.display = name==='start' ? 'block' : 'none';
+  el('gamesView').style.display = name==='games' ? 'block' : 'none';
+  el('quizView').style.display = name==='quiz' ? 'block' : 'none';
+  el('tipView').style.display = name==='tip' ? 'block' : 'none';
+  el('overView').style.display = name==='over' ? 'block' : 'none';
+  el('leaderView').style.display = name==='leader' ? 'block' : 'none';
+  el('editorView').style.display = name==='editor' ? 'block' : 'none';
+  el('statsHubView').style.display = name==='statsHub' ? 'block' : 'none';
+  el('statsView').style.display = name==='stats' ? 'block' : 'none';
+  el('masteryView').style.display = name==='mastery' ? 'block' : 'none';
+  el('levelsView').style.display = name==='levels' ? 'block' : 'none';
+  el('calendarView').style.display = name==='calendar' ? 'block' : 'none';
+  el('shopView').style.display = name==='shop' ? 'block' : 'none';
+  el('shopCategoryView').style.display = name==='shopCategory' ? 'block' : 'none';
+  el('profileView').style.display = name==='profile' ? 'block' : 'none';
+  card.classList.remove('flash-good','flash-bad');
+}
+
+function updateHeaderBadges(){
+  el('recordBadge').textContent = totalPoints;
+  el('startRounds').textContent = roundsPlayed;
+  el('startPoints').textContent = totalPoints;
+  el('modeStreakClassic').textContent = gameStats.classic.best;
+  el('modeStreakSmart').textContent = gameStats.smart.best;
+  el('modeStreakReverse').textContent = gameStats.reverse.best;
+}
+
+/* ============ FLUX RUNDA ============ */
+function goToStart(){
+  stopPerQTimer();
+  stopRoundClock();
+  clearInterval(tipTimer);
+  clearTimeout(tipUnlockTimer);
+  pendingFailure = null;
+  updateHeaderBadges();
+  showView('start');
+}
+
+function goToGames(){
+  updateHeaderBadges();
+  showView('games');
+}
+
+function goToStatsHub(){
+  showView('statsHub');
+}
+
+function startRound(mode){
+  if(mode) currentMode = mode;
+  loadModeStats(currentMode);
+  roundStreak = 0;
+  roundScore = 0;
+  bag = shuffle(VOCAB);
+  lastShownKana = null;
+  roundStartTime = Date.now();
+  showView('quiz');
+  setStreakInstant(0);
+  el('qNum').textContent = '0';
+
+  const isSmart = currentMode === 'smart';
+  card.classList.toggle('theme-smart', isSmart);
+  el('modeBanner').classList.toggle('show', isSmart);
+  if(isSmart) el('modeBanner').textContent = '🧠 Recapitulare Inteligentă';
+
+  startRoundClock();
+  loadQuestion();
+}
+
+function startRoundClock(){
+  clearInterval(roundClockInterval);
+  updateRoundClockDisplay();
+  roundClockInterval = setInterval(updateRoundClockDisplay, 1000);
+}
+function updateRoundClockDisplay(){
+  const secs = Math.floor((Date.now()-roundStartTime)/1000);
+  el('roundClock').textContent = '⏱ ' + fmtTime(secs);
+}
+function stopRoundClock(){ clearInterval(roundClockInterval); }
+
+let streakNumEl = null;
+function getStreakNumEl(){
+  if(!streakNumEl) streakNumEl = el('streakNumWrap').querySelector('.streak-num');
+  return streakNumEl;
+}
+function setStreakInstant(val){
+  const wrap = el('streakNumWrap');
+  wrap.innerHTML = '<span class="streak-num">'+val+'</span>';
+  streakNumEl = wrap.querySelector('.streak-num');
+}
+function animateStreakTo(val){
+  const wrap = el('streakNumWrap');
+  const oldNum = getStreakNumEl();
+  const newSpan = document.createElement('span');
+  newSpan.className = 'streak-num';
+  newSpan.textContent = val;
+  newSpan.style.transform = 'translateY(100%)';
+  wrap.appendChild(newSpan);
+  void newSpan.offsetWidth; /* forteaza reflow inainte de tranzitie */
+  requestAnimationFrame(()=>{
+    if(oldNum){ oldNum.style.transform = 'translateY(-100%)'; oldNum.style.opacity = '0'; }
+    newSpan.style.transform = 'translateY(0)';
+  });
+  streakNumEl = newSpan;
+  setTimeout(()=>{ if(oldNum && oldNum.parentNode === wrap) oldNum.remove(); }, 480);
+}
+
+const DIFFICULTY_LABELS = { usor:'Ușor', mediu:'Mediu', greut:'Greuț', dificil:'Dificil' };
+const TIER_POINTS = { usor:1, mediu:2, greut:3, dificil:4 };
+
+/* ============ "RECAPITULARE INTELIGENTA" — sistem tip Leitner (inspirat de Anki) ============
+   Fiecare cuvant are o "cutie" de la 1 (proaspat / gresit recent) la 5 (bine stiut).
+   Raspuns corect -> urca o cutie (apare tot mai rar). Raspuns gresit/sarit -> coboara direct la cutia 1
+   (apare din nou foarte des, pana il stapanesti iar). Cuvintele nevazute inca pornesc din cutia 1,
+   ca sa fie invatate prioritar. Selectia cuvantului urmator e o extragere aleatorie PONDERATA dupa
+   cutie, nu una uniforma - exact ideea din spatele Anki, adaptata pentru o extragere in timp real
+   (nu pe zile, ca acolo, ci pe sansa de aparitie in cadrul rundei curente). */
+const BOX_MAX = 5;
+const BOX_WEIGHTS = { 1:14, 2:8, 3:4, 4:2, 5:0.6 };
+const BOX_POINTS = { 1:3, 2:2, 3:2, 4:1, 5:1 }; // cuvintele mai grele (cutie mica) valoreaza mai mult
+const BOX_LABELS = { 1:'Nivel 1', 2:'Nivel 2', 3:'Nivel 3', 4:'Nivel 4', 5:'Nivel 5' };
+
+function getBox(kana){ return wordBoxes[kana] || 1; }
+function promoteBox(kana){
+  wordBoxes[kana] = Math.min(BOX_MAX, getBox(kana) + 1);
+  persistWordBoxes();
+}
+function resetBox(kana){
+  wordBoxes[kana] = 1;
+  persistWordBoxes();
+}
+
+/* extrage un cuvant ponderat dupa cutia Leitner curenta; evita repetarea imediata a ultimului cuvant */
+function pickWeightedWord(){
+  const weighted = VOCAB.map(item => ({ item, weight: BOX_WEIGHTS[getBox(item.k)] || 1 }));
+  const pickOnce = ()=>{
+    const totalWeight = weighted.reduce((s,w)=> s + w.weight, 0);
+    let r = Math.random() * totalWeight;
+    for(const w of weighted){
+      r -= w.weight;
+      if(r <= 0) return w.item;
+    }
+    return weighted[weighted.length-1].item;
+  };
+  let choice = pickOnce();
+  if(lastShownKana && VOCAB.length > 1){
+    let tries = 0;
+    while(choice.k === lastShownKana && tries < 5){
+      choice = pickOnce();
+      tries++;
+    }
+  }
+  lastShownKana = choice.k;
+  return choice;
+}
+
+function applyDifficultyBadge(item){
+  if(currentMode === 'smart'){
+    const box = getBox(item.k);
+    const badge = el('diffBadge');
+    badge.textContent = BOX_LABELS[box];
+    badge.className = 'diff-badge diff-level'+box;
+    return;
+  }
+  const tier = DIFFICULTY[item.k] || 'mediu';
+  const badge = el('diffBadge');
+  badge.textContent = DIFFICULTY_LABELS[tier];
+  badge.className = 'diff-badge diff-'+tier;
+}
+
+function updateStruggleBadge(item){
+  if(currentMode === 'smart'){
+    el('struggleBadge').classList.remove('show');
+    return;
+  }
+  const { worst } = computeWordMastery();
+  const isTopWrong = worst.some(w => w.kana === item.k);
+  el('struggleBadge').classList.toggle('show', isTopWrong);
+}
+
+function applyRomajiVisibility(){
+  el('romajiDisplay').style.display = romajiHidden ? 'none' : 'block';
+  el('btnToggleRomaji').textContent = romajiHidden ? '🙈' : '👁️';
+}
+
+function toggleRomajiVisibility(){
+  romajiHidden = !romajiHidden;
+  try{ localStorage.setItem(LS_ROMAJI_HIDDEN, romajiHidden ? '1' : '0'); }
+  catch(e){ /* ignorat: fara persistenta in acest mediu */ }
+  applyRomajiVisibility();
+}
+
+function updateNoteBubble(item){
+  const wrap = el('wordNoteWrap');
+  const note = notes[item.k];
+  if(note){
+    el('wordNoteContent').textContent = note;
+    wrap.classList.add('has-note');
+  } else {
+    el('wordNoteContent').textContent = '';
+    wrap.classList.remove('has-note');
+  }
+}
+
+function loadQuestion(){
+  answered = false;
+  currentItem = drawNextItem();
+  el('posBadge').textContent = currentItem.p;
+  applyDifficultyBadge(currentItem);
+  updateStruggleBadge(currentItem);
+
+  const isReverse = currentMode === 'reverse';
+  const wordEl = el('wordDisplay');
+  if(isReverse){
+    wordEl.textContent = getMeaningsFor(currentItem)[0];
+    wordEl.classList.add('word-latin');
+    el('romajiRow').style.display = 'none';
+    el('answerInput').placeholder = 'Scrie în romaji...';
+  } else {
+    wordEl.textContent = currentItem.k;
+    wordEl.classList.remove('word-latin');
+    el('romajiRow').style.display = 'flex';
+    el('romajiDisplay').textContent = currentItem.r;
+    el('answerInput').placeholder = 'Scrie aici...';
+  }
+  updateNoteBubble(currentItem);
+  applyRomajiVisibility();
+
+  const input = el('answerInput');
+  input.value = '';
+  input.disabled = false;
+
+  el('feedback').classList.remove('show','good','bad','skip');
+  el('helpPop').classList.remove('show');
+  el('helpPop').innerHTML = renderHelp(currentItem);
+  card.classList.remove('flash-good','flash-bad');
+
+  el('timerWrap').style.display = 'flex';
+  el('btnRowActive').style.display = 'flex';
+  el('btnRowHold').style.display = 'none';
+  el('holdDispute').style.display = 'none';
+  el('holdSimple').style.display = 'none';
+
+  showView('quiz');
+  startPerQTimer();
+  input.focus();
+}
+
+
+function startPerQTimer(){
+  clearInterval(perQTimer);
+  perQRemaining = Q_TIME;
+  updateTimerDisplay();
+  perQTimer = setInterval(()=>{
+    perQRemaining--;
+    updateTimerDisplay();
+    if(perQRemaining<=0){
+      clearInterval(perQTimer);
+      handleTimeout();
+    }
+  }, 1000);
+}
+function stopPerQTimer(){ clearInterval(perQTimer); }
+function updateTimerDisplay(){
+  el('timerNum').textContent = perQRemaining;
+  el('timerFill').style.width = Math.max(0,(perQRemaining/Q_TIME*100)) + '%';
+  const urgent = perQRemaining <= 10;
+  el('timerNum').classList.toggle('urgent', urgent);
+  el('timerFill').classList.toggle('urgent', urgent);
+}
+
+function showFeedback(kind, item){
+  const fb = el('feedback');
+  fb.classList.remove('good','bad','skip');
+  fb.classList.add('show', kind);
+  const label = kind==='good' ? 'Corect!' : kind==='bad' ? 'Nu chiar.' : 'Sărit.';
+  el('fbTitle').textContent = label;
+  if(currentMode === 'reverse'){
+    el('fbDetail').innerHTML = 'Răspuns corect: <b>'+item.r+'</b> ('+item.k+')';
+  } else {
+    const allMeanings = getMeaningsFor(item).join(' / ');
+    el('fbDetail').innerHTML = '<b>'+item.r+'</b> — '+allMeanings;
+  }
+}
+
+/* ============ TIPS & TRICKS (particule, fara scor) ============ */
+function maybeShowTip(afterCallback){
+  if(PARTICLES.length>0 && Math.random() < TIP_CHANCE){
+    showTip(afterCallback);
+  } else {
+    afterCallback();
+  }
+}
+
+function showTip(afterCallback){
+  const p = pickParticle();
+  showView('tip');
+  el('tipKana').textContent = p.k;
+  el('tipRomaji').textContent = p.r;
+  el('tipMeaning').textContent = p.m.join(' / ');
+
+  if(p.ex){
+    el('tipExample').style.display = 'block';
+    el('tipExample').innerHTML = '<div class="ex-jp">'+p.ex.jp+'</div><div class="ex-romaji">'+p.ex.r+'</div><div>'+p.ex.ro+'</div>';
+  } else {
+    el('tipExample').style.display = 'none';
+  }
+
+  tipRemaining = TIP_TIME;
+  updateTipTimerDisplay();
+  clearInterval(tipTimer);
+  clearTimeout(tipUnlockTimer);
+
+  const btn = el('btnTipContinue');
+  btn.disabled = true;
+  btn.style.opacity = '0.4';
+  btn.style.cursor = 'not-allowed';
+  btn.textContent = 'Așteaptă puțin...';
+  tipUnlockTimer = setTimeout(()=>{
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    btn.textContent = 'Am înțeles, continuă';
+  }, TIP_LOCK_SECONDS * 1000);
+
+  const dismiss = ()=>{
+    clearInterval(tipTimer);
+    clearTimeout(tipUnlockTimer);
+    afterCallback();
+  };
+  btn.onclick = ()=>{ if(!btn.disabled) dismiss(); };
+
+  tipTimer = setInterval(()=>{
+    tipRemaining--;
+    updateTipTimerDisplay();
+    if(tipRemaining<=0) dismiss();
+  }, 1000);
+}
+function updateTipTimerDisplay(){
+  el('tipTimerNum').textContent = tipRemaining;
+  el('tipTimerFill').style.width = Math.max(0, tipRemaining/TIP_TIME*100) + '%';
+}
+
+let lastAnswerLogEntry = null;
+
+function awardPoints(item, preBox){
+  let pts;
+  if(currentMode === 'smart' && preBox){
+    pts = BOX_POINTS[preBox] || 2;
+  } else {
+    const tier = DIFFICULTY[item.k] || 'mediu';
+    pts = TIER_POINTS[tier] || 2;
+  }
+  roundScore += pts;
+  totalPoints += pts;
+  persist();
+  el('qNum').textContent = roundScore;
+}
+
+function handleCheck(){
+  if(answered || !currentItem) return;
+  const rawVal = el('answerInput').value;
+  lastUserAnswer = rawVal;
+  const ok = currentMode === 'reverse'
+    ? isMatchReverse(rawVal, currentItem)
+    : isMatch(rawVal, getMeaningsFor(currentItem));
+  answered = true;
+  stopPerQTimer();
+  el('answerInput').disabled = true;
+
+  if(ok){
+    logAnswer(currentItem, 'correct');
+    let preBox = null;
+    if(currentMode === 'smart'){ preBox = getBox(currentItem.k); promoteBox(currentItem.k); }
+    awardPoints(currentItem, preBox);
+    roundStreak++;
+    animateStreakTo(roundStreak);
+    card.classList.add('flash-good');
+    showFeedback('good', currentItem);
+    setTimeout(()=> maybeShowTip(loadQuestion), 550);
+  } else {
+    lastAnswerLogEntry = logAnswer(currentItem, 'wrong');
+    if(currentMode === 'smart') resetBox(currentItem.k);
+    card.classList.add('flash-bad');
+    showFeedback('bad', currentItem);
+    enterFailureHold('wrong');
+  }
+}
+
+function handleSkip(){
+  if(answered || !currentItem) return;
+  answered = true;
+  lastUserAnswer = '';
+  stopPerQTimer();
+  el('answerInput').disabled = true;
+  logAnswer(currentItem, 'skip');
+  if(currentMode === 'smart') resetBox(currentItem.k);
+  showFeedback('skip', currentItem);
+  enterFailureHold('skip');
+}
+
+function handleTimeout(){
+  if(answered || !currentItem) return;
+  answered = true;
+  lastUserAnswer = el('answerInput').value || '';
+  el('answerInput').disabled = true;
+  lastAnswerLogEntry = logAnswer(currentItem, 'wrong');
+  if(currentMode === 'smart') resetBox(currentItem.k);
+  card.classList.add('flash-bad');
+  showFeedback('bad', currentItem);
+  enterFailureHold('timeout');
+}
+
+/* opreste totul si tine minte cat ai jucat pana acum, dar NU inregistreaza inca
+   runda ca incheiata - utilizatorul poate contesta un raspuns gresit, adauga o
+   notita, sau alege ce vrea sa faca in continuare, fara limita de timp */
+function enterFailureHold(reason){
+  stopPerQTimer();
+  stopRoundClock();
+  const totalSeconds = Math.floor((Date.now()-roundStartTime)/1000);
+  pendingFailure = { reason, totalSeconds };
+
+  el('timerWrap').style.display = 'none';
+  el('btnRowActive').style.display = 'none';
+  el('btnRowHold').style.display = 'flex';
+
+  /* in modul Directie Inversa raspunsul e romaji, nu o traducere - disputa
+     "Cuvant corect" (care salveaza sinonime de traducere) nu se aplica acolo */
+  const isDispute = (reason === 'wrong' && currentMode !== 'reverse');
+  el('holdDispute').style.display = isDispute ? 'block' : 'none';
+  el('holdSimple').style.display = isDispute ? 'none' : 'block';
+  if(isDispute){
+    el('holdUserAnswer').textContent = lastUserAnswer.trim() ? lastUserAnswer : '(gol)';
+  }
+
+  el('noteInput').value = notes[currentItem.k] || '';
+}
+
+/* utilizatorul confirma ca raspunsul gresit era de fapt corect: salveaza-l ca sinonim
+   nou pentru acest cuvant, corecteaza statistica retroactiv, si continua runda
+   ca si cum ar fi raspuns corect */
+function overrideAsCorrect(){
+  if(!pendingFailure || !currentItem) return;
+  addCustomSynonym(currentItem.k, lastUserAnswer);
+  pendingFailure = null;
+
+  if(lastAnswerLogEntry){
+    lastAnswerLogEntry.status = 'correct';
+    persistAnswerLog();
+    lastAnswerLogEntry = null;
+  }
+
+  let preBox = null;
+  if(currentMode === 'smart'){ preBox = getBox(currentItem.k); promoteBox(currentItem.k); }
+  awardPoints(currentItem, preBox);
+  roundStreak++;
+  animateStreakTo(roundStreak);
+  card.classList.remove('flash-bad');
+  card.classList.add('flash-good');
+  showFeedback('good', currentItem);
+
+  startRoundClock();
+  el('timerWrap').style.display = 'flex';
+  el('btnRowHold').style.display = 'none';
+
+  setTimeout(()=> maybeShowTip(loadQuestion), 550);
+}
+
+/* inregistreaza definitiv rezultatul rundei curente (scor + clasament) fara sa navigheze nicaieri */
+function recordPendingFailure(){
+  if(!pendingFailure) return null;
+  const { reason, totalSeconds } = pendingFailure;
+  pendingFailure = null;
+
+  roundsPlayed++;
+  const isRecord = roundStreak > 0 && roundStreak > best;
+  if(isRecord) best = roundStreak;
+
+  if(roundStreak > 0){
+    board.push({ streak: roundStreak, date: new Date().toISOString(), duration: totalSeconds });
+    board.sort((a,b)=> b.streak - a.streak || a.duration - b.duration);
+    board = board.slice(0,5);
+  }
+  persist();
+  recordPlaySession(totalSeconds);
+
+  return { reason, streakCount: roundStreak, totalSeconds, isRecord };
+}
+
+/* utilizatorul accepta verdictul: runda se incheie */
+function commitFailureAndShowOver(){
+  const result = recordPendingFailure();
+  if(!result) return;
+  showOver(result.reason, result.streakCount, result.totalSeconds, result.isRecord);
+}
+
+/* inregistreaza runda curenta (la fel ca mai sus) dar sare direct la o runda noua,
+   fara sa treaca prin ecranul de final sau prin meniu */
+function skipToNewRound(){
+  recordPendingFailure();
+  startRound();
+}
+
+function showOver(reason, streakCount, totalSeconds, isRecord){
+  showView('over');
+  const reasonText = reason==='wrong' ? 'Răspuns greșit' : reason==='timeout' ? 'Timp expirat' : 'Ai renunțat';
+  el('overReason').textContent = MODE_META[currentMode].emoji + ' ' + MODE_META[currentMode].label + ' — ' + reasonText;
+  el('overHeadline').textContent = 'Ai avut ' + streakCount + (streakCount===1 ? ' cuvânt corect' : ' cuvinte corecte');
+  el('overStreak').textContent = streakCount;
+  el('overTime').textContent = fmtTime(totalSeconds);
+  el('recordFlag').style.display = isRecord ? 'inline-flex' : 'none';
+  updateHeaderBadges();
+}
+
+/* ============ CLASAMENT ============ */
+function renderLeaderboard(){
+  el('leaderTitle').textContent = MODE_META[currentMode].emoji + ' ' + MODE_META[currentMode].label + ' — Top 5';
+  const list = el('leaderList');
+  if(board.length === 0){
+    list.innerHTML = '<div class="leader-empty">Nicio rundă înregistrată încă. Joacă prima rundă!</div>';
+    return;
+  }
+  list.innerHTML = board.map((entry, i)=>(
+    '<div class="leader-row">'
+    + '<div class="leader-rank">#'+(i+1)+'</div>'
+    + '<div class="leader-streak">'+entry.streak+'</div>'
+    + '<div class="leader-info">'
+      + '<div class="leader-date">'+fmtDateTime(entry.date)+'</div>'
+      + '<div class="leader-duration">timp: '+fmtTime(entry.duration)+'</div>'
+    + '</div>'
+    + '</div>'
+  )).join('');
+}
+
+/* ============ EDITOR DE CUVINTE ============ */
+function escapeAttr(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderEditor(filterText){
+  const list = el('editorList');
+  const q = normalize(filterText || '');
+  const rows = DATA.filter(item=>{
+    if(!q) return true;
+    const hay = normalize(item.k + ' ' + item.r + ' ' + getMeaningsFor(item).join(' '));
+    return hay.includes(q);
+  });
+
+  el('editorCount').textContent = q
+    ? rows.length + ' din ' + DATA.length + ' cuvinte'
+    : DATA.length + ' cuvinte în total';
+
+  if(rows.length === 0){
+    list.innerHTML = '<div class="editor-empty">Niciun cuvânt găsit.</div>';
+    return;
+  }
+
+  list.innerHTML = rows.map(item=>{
+    const val = getMeaningsFor(item).join(' / ');
+    return '<div class="editor-row">'
+      + '<div class="editor-kana">'+item.k+'</div>'
+      + '<div class="editor-romaji">'+item.r+'</div>'
+      + '<div class="editor-pos">'+item.p+'</div>'
+      + '<input class="editor-input" data-kana="'+escapeAttr(item.k)+'" value="'+escapeAttr(val)+'">'
+      + '</div>';
+  }).join('');
+}
+
+function openEditor(){
+  el('editorSearch').value = '';
+  renderEditor('');
+  showView('editor');
+}
+
+/* ============ STATISTICI ============ */
+function computeStats(sinceTs){
+  const relevant = answerLog.filter(e => e.ts >= sinceTs);
+  const total = relevant.length;
+  const correct = relevant.filter(e => e.status==='correct').length;
+  const wrong = relevant.filter(e => e.status==='wrong').length;
+  const skip = relevant.filter(e => e.status==='skip').length;
+  const attempted = correct + wrong;
+  const pctCorrect = attempted ? Math.round(correct/attempted*100) : 0;
+  const pctWrong = attempted ? Math.round(wrong/attempted*100) : 0;
+
+  const posWrong = {}, posTotal = {}, tierWrong = {}, tierTotal = {};
+  relevant.forEach(e=>{
+    posTotal[e.pos] = (posTotal[e.pos]||0)+1;
+    tierTotal[e.tier] = (tierTotal[e.tier]||0)+1;
+    if(e.status==='wrong'){
+      posWrong[e.pos] = (posWrong[e.pos]||0)+1;
+      tierWrong[e.tier] = (tierWrong[e.tier]||0)+1;
+    }
+  });
+
+  function toRateList(wrongMap, totalMap){
+    return Object.keys(totalMap)
+      .map(k=>({ key:k, wrong: wrongMap[k]||0, total: totalMap[k], rate: (wrongMap[k]||0)/totalMap[k] }))
+      .filter(x=> x.total >= 3)
+      .sort((a,b)=> b.rate - a.rate);
+  }
+
+  return {
+    total, correct, wrong, skip, pctCorrect, pctWrong,
+    posRates: toRateList(posWrong, posTotal),
+    tierRates: toRateList(tierWrong, tierTotal)
+  };
+}
+
+function renderStruggleColumn(title, rows, labelFn){
+  if(rows.length === 0) return '';
+  const items = rows.map(r=>
+    '<div class="struggle-row"><span>'+labelFn(r.key)+'</span><span class="struggle-rate">'+Math.round(r.rate*100)+'% greșeli <span class="struggle-frac">('+r.wrong+'/'+r.total+')</span></span></div>'
+  ).join('');
+  return '<div class="struggle-col"><div class="struggle-title">'+title+'</div>'+items+'</div>';
+}
+
+function renderStatsBlock(title, s, playtimeSeconds){
+  const statCell = (n,l,cls)=> '<div class="stat'+(cls?' '+cls:'')+'"><span class="n">'+n+'</span><span class="l">'+l+'</span></div>';
+  let struggleHtml = '<div class="stats-empty">Nu sunt încă suficiente date (răspunde la cel puțin 3 cuvinte dintr-o categorie).</div>';
+  if(s.posRates.length || s.tierRates.length){
+    struggleHtml = '<div class="struggle-wrap">'
+      + renderStruggleColumn('După tip de cuvânt', s.posRates, k=>contextLabel(k))
+      + renderStruggleColumn('După dificultate', s.tierRates, k=>DIFFICULTY_LABELS[k]||contextLabel(k))
+      + '</div>';
+  }
+  return '<div class="stats-block">'
+    + '<h3>'+title+'</h3>'
+    + '<div class="stats-numbers">'
+      + statCell(s.total,'total')
+      + statCell(s.correct,'corecte','good')
+      + statCell(s.wrong,'greșite','bad')
+      + statCell(s.skip,'sărite')
+    + '</div>'
+    + '<div class="stats-pct">Corecte: <span class="pct-good">'+s.pctCorrect+'%</span> · Greșite: <span class="pct-bad">'+s.pctWrong+'%</span> <span style="opacity:0.7;">(din răspunsurile date, fără cele sărite)</span></div>'
+    + '<div class="stats-pct">⏱️ Timp petrecut jucând: <b style="color:var(--ink);">'+fmtLongDuration(playtimeSeconds)+'</b></div>'
+    + struggleHtml
+    + '</div>';
+}
+
+function openStats(){
+  const now = Date.now();
+  const allTime = computeStats(0);
+  const last24h = computeStats(now - 24*60*60*1000);
+  el('statsContent').innerHTML =
+    renderStatsBlock('Statistici — All-Time', allTime, computePlaytime(0)) +
+    renderStatsBlock('Statistici — Ultimele 24h', last24h, computePlaytime(now - 24*60*60*1000));
+  showView('stats');
+}
+
+/* ============ PROGRES PE CUVINTE (cele mai sigure / cele mai încurcate) ============ */
+function computeWordMastery(){
+  const byWord = {};
+  answerLog.forEach(e=>{
+    if(!e.kana) return; // intrari vechi, dinainte sa retinem cuvantul exact - ignorate
+    if(!byWord[e.kana]) byWord[e.kana] = { correct:0, wrong:0 };
+    if(e.status === 'correct') byWord[e.kana].correct++;
+    else if(e.status === 'wrong') byWord[e.kana].wrong++;
+  });
+
+  const rows = Object.keys(byWord)
+    .map(kana=>{
+      const { correct, wrong } = byWord[kana];
+      const total = correct + wrong;
+      return { kana, correct, wrong, total, rate: total ? correct/total : 0 };
+    })
+    .filter(r => r.total >= 3 && DATA_BY_KANA[r.kana]);
+
+  const best = rows.slice().sort((a,b)=> b.rate - a.rate || b.total - a.total).slice(0,5);
+  const worst = rows.slice().sort((a,b)=> a.rate - b.rate || b.total - a.total).slice(0,5);
+  return { best, worst };
+}
+
+/* numarul de cuvinte "cunoscute": minim 3 raspunsuri date, si cel putin 75% dintre ele corecte */
+function computeKnownWordsCount(){
+  const byWord = {};
+  answerLog.forEach(e=>{
+    if(!e.kana) return;
+    if(!byWord[e.kana]) byWord[e.kana] = { correct:0, wrong:0 };
+    if(e.status === 'correct') byWord[e.kana].correct++;
+    else if(e.status === 'wrong') byWord[e.kana].wrong++;
+  });
+  let count = 0;
+  Object.values(byWord).forEach(w=>{
+    const total = w.correct + w.wrong;
+    if(total >= 3 && (w.correct/total) >= 0.75) count++;
+  });
+  return count;
+}
+
+function renderMasteryRow(r){
+  const item = DATA_BY_KANA[r.kana];
+  return '<div class="leader-row">'
+    + '<div class="mastery-word">'
+      + '<div class="mastery-kana">'+item.k+'</div>'
+      + '<div class="mastery-romaji">'+item.r+' · '+item.m[0]+'</div>'
+    + '</div>'
+    + '<div class="mastery-rate">'+Math.round(r.rate*100)+'%<span class="mastery-frac">'+r.correct+'/'+r.total+'</span></div>'
+    + '</div>';
+}
+
+function openMastery(){
+  const { best, worst } = computeWordMastery();
+  const minSampleNote = '<div class="stats-empty" style="margin-bottom:14px;">Fracția arată toate răspunsurile date vreodată la acel cuvânt (ex: 8/10 dacă a apărut de 10 ori). Un cuvânt intră în clasament abia după minim 3 apariții, ca statistica să aibă sens.</div>';
+
+  const bestHtml = best.length
+    ? best.map(renderMasteryRow).join('')
+    : '<div class="leader-empty">Încă nu ai destule răspunsuri pentru acest clasament.</div>';
+  const worstHtml = worst.length
+    ? worst.map(renderMasteryRow).join('')
+    : '<div class="leader-empty">Încă nu ai destule răspunsuri pentru acest clasament.</div>';
+
+  el('masteryContent').innerHTML =
+    minSampleNote
+    + '<div class="stats-block mastery-good"><h3>🏆 Cele mai sigure cuvinte</h3>'+bestHtml+'</div>'
+    + '<div class="stats-block mastery-bad"><h3>⚠️ Cele mai încurcate cuvinte</h3>'+worstHtml+'</div>';
+
+  showView('mastery');
+}
+
+function renderLevels(){
+  let html = '';
+  for(let box = 1; box <= BOX_MAX; box++){
+    const words = VOCAB.filter(item => getBox(item.k) === box);
+    html += '<div class="level-section">'
+      + '<span class="level-section-title diff-level'+box+'">'+BOX_LABELS[box]+' ('+words.length+' cuvinte)</span>'
+      + '<div class="level-word-grid">'
+      + words.map(item=>
+          '<div class="level-word"><div class="lw-kana">'+item.k+'</div><div class="lw-meaning">'+item.r+' · '+item.m[0]+'</div></div>'
+        ).join('')
+      + '</div>'
+      + '</div>';
+  }
+  el('levelsContent').innerHTML = html;
+}
+
+function openLevels(){
+  renderLevels();
+  showView('levels');
+}
+
+/* ============ STREAK ZILNIC (CALENDAR) ============ */
+function fmtDateKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function computeDailyPlayMap(){
+  const map = {};
+  playSessions.forEach(s=>{
+    const key = fmtDateKey(new Date(s.ts));
+    map[key] = (map[key]||0) + s.duration;
+  });
+  return map;
+}
+
+function computeStreaks(dailyMap){
+  const keys = Object.keys(dailyMap).sort();
+  let longest = 0, run = 0, prevDate = null;
+  keys.forEach(k=>{
+    const d = new Date(k+'T00:00:00');
+    run = (prevDate && Math.round((d - prevDate)/86400000) === 1) ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prevDate = d;
+  });
+
+  let current = 0;
+  let cursor = new Date(); cursor.setHours(0,0,0,0);
+  let key = fmtDateKey(cursor);
+  if(!dailyMap[key]){
+    cursor.setDate(cursor.getDate()-1);
+    key = fmtDateKey(cursor);
+  }
+  while(dailyMap[key]){
+    current++;
+    cursor.setDate(cursor.getDate()-1);
+    key = fmtDateKey(cursor);
+  }
+  return { current, longest, totalDays: keys.length };
+}
+
+let calViewYear = 0, calViewMonth = 0;
+const CAL_MONTH_NAMES = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+
+function renderCalendarGrid(){
+  const dailyMap = computeDailyPlayMap();
+  el('calMonthLabel').textContent = CAL_MONTH_NAMES[calViewMonth]+' '+calViewYear;
+
+  const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+  const daysInMonth = new Date(calViewYear, calViewMonth+1, 0).getDate();
+  let startWeekday = firstOfMonth.getDay();
+  startWeekday = (startWeekday + 6) % 7; // 0 = Luni
+
+  const todayKey = fmtDateKey(new Date());
+  let html = '<div class="cal-weekdays">'+['L','M','M','J','V','S','D'].map(d=>'<span>'+d+'</span>').join('')+'</div>';
+  html += '<div class="cal-days">';
+  for(let i=0;i<startWeekday;i++) html += '<span class="cal-day empty"></span>';
+  for(let day=1; day<=daysInMonth; day++){
+    const key = fmtDateKey(new Date(calViewYear, calViewMonth, day));
+    const seconds = dailyMap[key] || 0;
+    const played = seconds > 0;
+    let cls = 'cal-day' + (played ? ' played' : '') + (key===todayKey ? ' today' : '');
+    const style = played ? ' style="--i:'+Math.min(1, seconds/900).toFixed(2)+'"' : '';
+    const tooltip = played
+      ? '<span class="cal-tooltip">'+day+' '+CAL_MONTH_NAMES[calViewMonth]+'<br><b>'+fmtLongDuration(seconds)+'</b> jucat</span>'
+      : '';
+    html += '<span class="'+cls+'"'+style+'>'+day+tooltip+'</span>';
+  }
+  html += '</div>';
+  el('calGrid').innerHTML = html;
+
+  const streaks = computeStreaks(dailyMap);
+  el('calCurrentStreak').textContent = streaks.current;
+  el('calLongestStreak').textContent = streaks.longest;
+  el('calTotalDays').textContent = streaks.totalDays;
+}
+
+function openCalendar(){
+  const now = new Date();
+  calViewYear = now.getFullYear();
+  calViewMonth = now.getMonth();
+  renderCalendarGrid();
+  showView('calendar');
+}
+
+function calNavigate(delta){
+  calViewMonth += delta;
+  if(calViewMonth < 0){ calViewMonth = 11; calViewYear--; }
+  if(calViewMonth > 11){ calViewMonth = 0; calViewYear++; }
+  renderCalendarGrid();
+}
+
+/* ============ SHOP ============ */
+function renderShopItemRow(item){
+  return '<div class="shop-item">'
+    + '<div class="shop-item-emoji">'+item.emoji+'</div>'
+    + '<div class="shop-item-info">'
+      + '<div class="shop-item-title">'+item.label+'</div>'
+      + '<div class="shop-item-desc">'+item.desc+'</div>'
+    + '</div>'
+    + '<div class="shop-item-price">În curând</div>'
+    + '</div>';
+}
+
+function openShop(){
+  el('shopPoints').textContent = totalPoints;
+  el('shopCategoryList').innerHTML =
+    '<div class="mode-card">'
+      + '<div class="mode-card-emoji">🏅</div>'
+      + '<div class="mode-card-info"><div class="mode-card-title">Rankuri</div><div class="mode-card-desc">Titluri de afișat pe profil, de la Novice la Legendă.</div></div>'
+      + '<div class="mode-card-actions"><button class="btn-primary" data-shop-cat="ranks">Vezi</button></div>'
+    + '</div>'
+    + '<div class="mode-card">'
+      + '<div class="mode-card-emoji">🐾</div>'
+      + '<div class="mode-card-info"><div class="mode-card-title">Pet</div><div class="mode-card-desc">Companioni de afișat pe profil în timp ce exersezi.</div></div>'
+      + '<div class="mode-card-actions"><button class="btn-primary" data-shop-cat="pets">Vezi</button></div>'
+    + '</div>'
+    + SHOP_PLACEHOLDER_CATEGORIES.map(cat=>
+        '<div class="mode-card">'
+          + '<div class="mode-card-emoji">'+cat.emoji+'</div>'
+          + '<div class="mode-card-info"><div class="mode-card-title">'+cat.label+'</div><div class="mode-card-desc">'+cat.desc+'</div></div>'
+          + '<div class="mode-card-actions"><button class="btn-ghost-outline" data-shop-cat="'+cat.id+'">Vezi</button></div>'
+        + '</div>'
+      ).join('');
+
+  document.querySelectorAll('[data-shop-cat]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openShopCategory(btn.dataset.shopCat));
+  });
+
+  showView('shop');
+}
+
+function openShopCategory(categoryId){
+  let title = '', items = [];
+  if(categoryId === 'ranks'){ title = '🏅 Rankuri'; items = SHOP_RANKS; }
+  else if(categoryId === 'pets'){ title = '🐾 Pet'; items = SHOP_PETS; }
+  else {
+    const cat = SHOP_PLACEHOLDER_CATEGORIES.find(c=>c.id===categoryId);
+    title = (cat ? cat.emoji+' '+cat.label : 'Categorie');
+  }
+  el('shopCategoryTitle').textContent = title;
+  el('shopCategoryContent').innerHTML = items.length
+    ? items.map(renderShopItemRow).join('')
+    : '<div class="leader-empty">Această categorie va fi disponibilă în curând.</div>';
+  showView('shopCategory');
+}
+
+/* ============ PROFIL ============ */
+function renderPicker(containerId, options, selectedId, onSelect){
+  const container = el(containerId);
+  container.innerHTML = options.map(o=>
+    '<div class="picker-chip'+(o.id===selectedId?' selected':'')+'" data-id="'+o.id+'">'
+      + '<div class="chip-emoji">'+o.emoji+'</div>'
+      + '<div class="chip-label">'+o.label+'</div>'
+    + '</div>'
+  ).join('');
+  container.querySelectorAll('.picker-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=> onSelect(chip.dataset.id));
+  });
+}
+
+function selectPet(id){
+  selectedPet = id;
+  persistSelection();
+  renderProfile();
+}
+function selectRank(id){
+  selectedRank = id;
+  persistSelection();
+  renderProfile();
+}
+
+function renderProfile(){
+  const pet = getPetById(selectedPet);
+  const rank = getRankById(selectedRank);
+  const streaks = computeStreaks(computeDailyPlayMap());
+
+  el('profileAvatar').textContent = pet.emoji;
+  el('profileRank').textContent = rank.label;
+  el('profilePoints').textContent = totalPoints;
+  el('profilePet').textContent = pet.emoji;
+  el('profileStreak').textContent = streaks.current;
+  el('profileHours').textContent = fmtLongDuration(totalPlaySeconds);
+  el('profileKnown').textContent = computeKnownWordsCount();
+
+  renderPicker('rankPicker', SHOP_RANKS, selectedRank, selectRank);
+  renderPicker('petPicker', SHOP_PETS, selectedPet, selectPet);
+}
+
+function openProfile(){
+  renderProfile();
+  showView('profile');
+}
+
+/* ============ EVENIMENTE ============ */
+el('btnOpenGames').addEventListener('click', goToGames);
+el('btnGamesBack').addEventListener('click', goToStart);
+document.querySelectorAll('.mode-card-actions button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const mode = btn.dataset.mode;
+    const action = btn.dataset.action;
+    if(action === 'play'){
+      startRound(mode);
+    } else if(action === 'leader'){
+      currentMode = mode;
+      loadModeStats(mode);
+      renderLeaderboard();
+      showView('leader');
+    }
+  });
+});
+el('btnPlayAgain').addEventListener('click', ()=> startRound());
+el('btnCheck').addEventListener('click', handleCheck);
+el('btnSkip').addEventListener('click', handleSkip);
+el('btnMarkCorrect').addEventListener('click', overrideAsCorrect);
+el('btnFinalize').addEventListener('click', commitFailureAndShowOver);
+el('btnContinueHold').addEventListener('click', commitFailureAndShowOver);
+el('btnSkipRound').addEventListener('click', skipToNewRound);
+el('btnSkipRoundSimple').addEventListener('click', skipToNewRound);
+el('noteInput').addEventListener('input', ()=>{
+  if(currentItem) saveNote(currentItem.k, el('noteInput').value);
+});
+el('btnOverLeaderboard').addEventListener('click', ()=>{ renderLeaderboard(); showView('leader'); });
+el('btnOverMenu').addEventListener('click', goToStart);
+el('btnLeaderBack').addEventListener('click', goToGames);
+el('btnClearLeader').addEventListener('click', ()=>{
+  if(confirm('Ștergi istoricul și recordul pentru modul '+MODE_META[currentMode].label+'? Nu poți anula acțiunea.')){
+    board = [];
+    best = 0;
+    persist();
+    updateHeaderBadges();
+    renderLeaderboard();
+  }
+});
+
+el('btnOpenEditor').addEventListener('click', openEditor);
+el('btnOpenStatsHub').addEventListener('click', goToStatsHub);
+el('btnStatsHubBack').addEventListener('click', goToStart);
+el('btnGoStats').addEventListener('click', openStats);
+el('btnGoMastery').addEventListener('click', openMastery);
+el('btnGoLevels').addEventListener('click', openLevels);
+el('btnStatsBack').addEventListener('click', goToStatsHub);
+el('btnMasteryBack').addEventListener('click', goToStatsHub);
+el('btnLevelsBack').addEventListener('click', goToStatsHub);
+el('btnOpenCalendar').addEventListener('click', openCalendar);
+el('btnCalBack').addEventListener('click', goToStart);
+el('btnCalPrev').addEventListener('click', ()=> calNavigate(-1));
+el('btnCalNext').addEventListener('click', ()=> calNavigate(1));
+el('btnOpenShop').addEventListener('click', openShop);
+el('btnShopBack').addEventListener('click', goToStart);
+el('btnShopCategoryBack').addEventListener('click', openShop);
+el('btnOpenProfile').addEventListener('click', openProfile);
+el('btnProfileBack').addEventListener('click', goToStart);
+el('btnEditorBack').addEventListener('click', goToStart);
+el('editorSearch').addEventListener('input', ()=>{ renderEditor(el('editorSearch').value); });
+el('editorList').addEventListener('change', (e)=>{
+  const t = e.target;
+  if(t && t.classList.contains('editor-input')){
+    const kana = t.dataset.kana;
+    const parts = t.value.split('/').map(s=>s.trim()).filter(Boolean);
+    if(parts.length){ overrides[kana] = parts; } else { delete overrides[kana]; }
+    persistOverrides();
+  }
+});
+el('btnResetOverrides').addEventListener('click', ()=>{
+  if(confirm('Revii la traducerile originale pentru toate cuvintele? Nu poți anula acțiunea.')){
+    overrides = {};
+    persistOverrides();
+    renderEditor(el('editorSearch').value);
+  }
+});
+
+el('answerInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(!answered) handleCheck();
+  }
+});
+
+el('btnToggleRomaji').addEventListener('click', toggleRomajiVisibility);
+el('btnHelp').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  el('helpPop').classList.toggle('show');
+});
+document.addEventListener('click', ()=>{ el('helpPop').classList.remove('show'); });
+
+/* ============ START ============ */
+updateHeaderBadges();
+applyRomajiVisibility();
+showView('start');
+</script>
+</body>
+</html>
